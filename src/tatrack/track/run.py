@@ -24,6 +24,40 @@ def crosses(p0, p1, y: float, regions: np.ndarray, exclude_ignored: bool) -> boo
     return not (exclude_ignored and in_regions(np.array([x]), np.array([y]), regions)[0])
 
 
+class Zones:
+    """Ignored areas: (N, 4) rectangles (UA-DETRAC) and/or polygons [(n, 2), ...] (prototype)."""
+
+    def __init__(self, rects: np.ndarray | None = None, polygons: list | None = None):
+        from matplotlib.path import Path as MplPath
+        self.rects = np.zeros((0, 4)) if rects is None else np.asarray(rects, dtype=float).reshape(-1, 4)
+        self.polys = [MplPath(np.asarray(p, dtype=float)) for p in (polygons or []) if len(p) >= 3]
+
+    def contains(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))
+        inside = in_regions(x, y, self.rects)
+        for poly in self.polys:
+            inside |= poly.contains_points(np.stack([x, y], 1))
+        return inside
+
+
+def segment_crosses(p0, p1, a, b, zones: Zones | None) -> bool:
+    """Point moves from one side of line A-B to the other, through the A-B segment.
+
+    Same side rule as the horizontal GT line (side < 0 vs >= 0)."""
+    a, b, p0, p1 = (np.asarray(v, dtype=float) for v in (a, b, p0, p1))
+    d = b - a
+    s0 = d[0] * (p0[1] - a[1]) - d[1] * (p0[0] - a[0])
+    s1 = d[0] * (p1[1] - a[1]) - d[1] * (p1[0] - a[0])
+    if (s0 < 0) == (s1 < 0):
+        return False
+    t = s0 / (s0 - s1)                            # intersection along p0 -> p1
+    q = p0 + t * (p1 - p0)
+    u = np.dot(q - a, d) / np.dot(d, d)           # position along A -> B
+    if not (0.0 <= u <= 1.0):
+        return False
+    return not (zones is not None and zones.contains(q[0], q[1])[0])
+
+
 def gt_count(segments: list[Segment], y: float, regions: np.ndarray, exclude_ignored: bool) -> int:
     """C: GT vehicle IDs crossing the line (all GT frames, independent of the mask)."""
     ids = set()
@@ -48,8 +82,18 @@ class SeqResult:
 
 
 def run_sequence(dets: np.ndarray, mask: np.ndarray, first: int, blocks: list[tuple[int, int]],
-                 line_y: float, regions: np.ndarray, *, config: str, track_cfg: dict, kf_consts: dict,
-                 kf_q: float, model=None, exclude_ignored: bool = True, log: bool = False) -> SeqResult:
+                 line_y, regions, *, config: str, track_cfg: dict, kf_consts: dict,
+                 kf_q: float, model=None, exclude_ignored: bool = True, log: bool = False,
+                 recorder=None) -> SeqResult:
+    """line_y: horizontal line y (RM2, UA-DETRAC) or ((ax, ay), (bx, by)) (prototype).
+    regions: (N, 4) rectangles or a Zones object. recorder(event) is called after every
+    received frame with the outputs, observations, fills and new counts (for rendering)."""
+    if isinstance(line_y, (int, float, np.floating)):
+        cross = lambda p0, p1: crosses(p0, p1, float(line_y), np.asarray(regions), exclude_ignored)
+    else:
+        zones = regions if isinstance(regions, Zones) else Zones(rects=regions)
+        la, lb = line_y
+        cross = lambda p0, p1: segment_crosses(p0, p1, la, lb, zones if exclude_ignored else None)
     by_frame = {}
     if len(dets):
         order = np.argsort(dets[:, 0], kind="stable")
@@ -73,6 +117,7 @@ def run_sequence(dets: np.ndarray, mask: np.ndarray, first: int, blocks: list[tu
             out = tr.step(by_frame.get(f, empty), f)
             for r in out:
                 outputs.append((f, bi * ID_BLOCK + int(r[4]), *r[:4]))
+            out = np.asarray([(bi * ID_BLOCK + int(r[4]), *r[:4]) for r in out]).reshape(-1, 5)
             pool = tr.tracked_stracks + tr.lost_stracks
             for t in pool:
                 tracks_by_id[t.track_id] = t
@@ -85,6 +130,7 @@ def run_sequence(dets: np.ndarray, mask: np.ndarray, first: int, blocks: list[tu
                 if t.matched_frames and t.matched_frames[-1] == f:
                     x, y = t.obs_xy[-1]
                     new_pts.setdefault(t.track_id, []).append((f, float(x), float(y), False))
+            new_counts = []
             for tid, pts in new_pts.items():
                 t = tracks_by_id.get(tid)
                 for p in pts:
@@ -92,9 +138,15 @@ def run_sequence(dets: np.ndarray, mask: np.ndarray, first: int, blocks: list[tu
                     last_pt[tid] = p
                     if prev is None or tid in counted or t is None or not t.is_activated:
                         continue
-                    if crosses(prev[1:3], p[1:3], line_y, regions, exclude_ignored):
+                    if cross(prev[1:3], p[1:3]):
                         counted[tid] = {"id": bi * ID_BLOCK + tid, "frame": p[0],
                                         "via_fill": bool(prev[3] or p[3])}
+                        new_counts.append(bi * ID_BLOCK + tid)
+            if recorder is not None:
+                recorder({"frame": f, "block": bi, "outputs": out,
+                          "points": {bi * ID_BLOCK + tid: pts for tid, pts in new_pts.items()},
+                          "new_counts": new_counts, "n_counted": len(counts) + len(counted),
+                          "handlers": {bi * ID_BLOCK + t.track_id: t.handler for t in pool}})
         for tid, c in counted.items():
             t = tracks_by_id[tid]
             c["reconnected"] = (not c["via_fill"]) or any(m > c["frame"] for m in t.matched_frames)

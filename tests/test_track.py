@@ -223,3 +223,26 @@ def test_add_deferred_dataframe_matches_dict():
                                                         "n_count_fill_never_reconnected")}]))
     for k in ("C_hat_deferred", "dC_deferred", "E_pct_deferred", "n_count_obs", "n_count_fill_reconnected"):
         assert df[k].iloc[0] == pytest.approx(m[k])
+
+
+def test_segment_line_matches_horizontal_rule_and_zones():
+    from tatrack.track.run import Zones, segment_crosses
+    a, b = (0, 255), (1000, 255)
+    for p0, p1 in [((300, 250), (300, 260)), ((300, 260), (300, 250)), ((300, 250), (300, 254)),
+                   ((300, 255), (300, 260)), ((300, 254.9), (300, 255))]:
+        assert segment_crosses(p0, p1, a, b, None) == crosses(p0, p1, 255, NOREG, True)
+    assert not segment_crosses((1200, 250), (1200, 260), a, b, None)      # outside the A-B segment
+    z = Zones(polygons=[[(250, 200), (350, 200), (350, 300), (250, 300)]])
+    assert not segment_crosses((300, 250), (300, 260), a, b, z)
+    assert z.contains(np.array([300, 10]), np.array([250, 10])).tolist() == [True, False]
+
+
+def test_slanted_line_and_recorder_same_counts():
+    dets = np.array([[f, *_box(300 + 5 * f, 200 + 10 * (f - 1))] for f in range(1, 16)], dtype=np.float32)
+    mask = np.ones(15, dtype=np.uint8)
+    events = []
+    r_h = run_sequence(dets, mask, 1, [(1, 15)], 255.0, NOREG, config="kf", track_cfg=TC, kf_consts=KC, kf_q=1.0)
+    r_s = run_sequence(dets, mask, 1, [(1, 15)], ((0, 255), (2000, 255)), NOREG, config="kf", track_cfg=TC,
+                       kf_consts=KC, kf_q=1.0, recorder=events.append)
+    assert r_h.c_hat == r_s.c_hat == 1 and len(events) == 15
+    assert sum(len(e["new_counts"]) for e in events) == 1 and events[-1]["n_counted"] == 1
