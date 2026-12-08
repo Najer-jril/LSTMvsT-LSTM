@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-08T07:05:38+00:00",
+  "timestamp_utc": "2026-12-08T07:10:44+00:00",
   "argv": [
     "/Users/najer/Code/LSTMvsTLSTM/src/tatrack/data/stats.py"
   ],
@@ -12,11 +12,11 @@
     "scipy": "1.17.1",
     "pandas": "3.0.6",
     "matplotlib": "3.11.1",
-    "torch": null,
+    "torch": "2.15.0",
     "ultralytics": null,
     "pytest": "8.2.0"
   },
-  "commit": "817a5fa5a2bec2fd6a1041fc18e97e381aa10f55",
+  "commit": "a8811b56216f57b9b844ead17181c3a9493d0a08",
   "git_dirty": true,
-  "gpu": "none"
+  "gpu": "mps"
 }
