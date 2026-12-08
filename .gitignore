@@ -11,6 +11,5 @@ __pycache__/
 prototype/frontend/node_modules/
 prototype/frontend/dist/
 prototype/data/
-prototype/
 # regenerable RM1 per-gap table (large)
 reports/phase_e/rm1_per_gap.csv.gz
