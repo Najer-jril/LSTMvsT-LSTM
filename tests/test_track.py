@@ -246,3 +246,24 @@ def test_slanted_line_and_recorder_same_counts():
                        kf_consts=KC, kf_q=1.0, recorder=events.append)
     assert r_h.c_hat == r_s.c_hat == 1 and len(events) == 15
     assert sum(len(e["new_counts"]) for e in events) == 1 and events[-1]["n_counted"] == 1
+
+
+def test_prototype_panel_rule():
+    import pandas as pd
+    from tatrack.rm2.select_panel import choose, panel_scores
+    rule = load_config("configs/select.yaml")["prototype_panel"]
+    rows = []
+    for cfg, idf1, sw in (("lstm", 0.80, 50), ("tlstm", 0.79, 40), ("kf", 0.99, 0)):
+        for p, lv in (("ge", "heavy"), ("random", "light"), ("none", "none")):
+            for seq in ("a", "b"):
+                for seed in (0, 1):
+                    v = 0.0 if p == "none" else idf1          # L = 0 must not count
+                    rows.append({"config": cfg, "pattern": p, "level": lv, "seq": seq, "seed": seed,
+                                 "IDF1": v, "IDSW": sw})
+    s = panel_scores(pd.DataFrame(rows), rule)
+    assert set(s["config"]) == {"lstm", "tlstm"} and (s["n_conditions"] == 2).all()
+    r = choose(s, rule)
+    assert r["config"] == "lstm" and not r["tie_break_applied"]           # 0.01 >= 0.005
+    rule2 = {**rule, "tie_idf1": 0.02}
+    r2 = choose(s, rule2)
+    assert r2["config"] == "tlstm" and r2["tie_break_applied"]           # tie -> smaller IDSW total

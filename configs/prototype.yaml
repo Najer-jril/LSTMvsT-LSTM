@@ -5,7 +5,8 @@ upload:
   fps_min: 20
   fps_max: 30
   max_duration_s: 600
-# Right panel of the upload page: the model selected from RM2 (proposal §3.4.1).
+# Right panel of the upload page: configs/selected.yaml prototype_panel (selected from RM2, D-F11);
+# right_model is only used before that selection exists.
 # If its checkpoint is not available, the KF fallback is shown as "penyambungan sadar celah".
 right_model: lstm
 names: {default: ByteTrack bawaan, kf: Penyambungan sadar celah (KF), cv: CV sadar celah, lstm: LSTM, tlstm: T-LSTM}

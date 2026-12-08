@@ -158,7 +158,8 @@ def run_upload(ctx: Ctx, video: Path, file_name: str, line: dict, areas: list, s
         flush()
     dets = np.vstack(rows).astype(np.float32) if rows else np.zeros((0, 6), np.float32)
     progress("detect", 1.0)
-    right = pc["right_model"] if pc["right_model"] in ctx.models else "kf"
+    chosen = ctx.cfg["selected"].get("prototype_panel", {}).get("config", pc["right_model"])
+    right = chosen if chosen in ctx.models else "kf"
     ln = ((line["a"]["x"], line["a"]["y"]), (line["b"]["x"], line["b"]["y"]))
     blocks = [(1, n)]
     res_l, ev_l = ctx.track("default", dets, mask, 1, blocks, ln, zones)
