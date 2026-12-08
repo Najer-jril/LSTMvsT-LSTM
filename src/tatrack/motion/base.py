@@ -15,6 +15,7 @@ import numpy as np
 class History:
     t: np.ndarray     # (n,) increasing original frame indices
     xy: np.ndarray    # (n, 2) observed (cx, cy)
+    wh: np.ndarray | None = None   # (n, 2) observed box (w, h); needed by the KF
 
 
 class MotionModel(ABC):

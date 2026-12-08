@@ -44,4 +44,13 @@ speed_test:
 cv:
   w_grid: [2, 3, 5, 10, 15, 25, 50, 75]
 kf:
+  # ByteTrack KalmanFilterXYAH constants (ultralytics 8.4.194), state (cx, cy, a, h, vcx, vcy, va, vh).
+  bytetrack:
+    std_weight_position: 0.05       # 1/20
+    std_weight_velocity: 0.00625    # 1/160
+    aspect_pos_std: 0.01
+    aspect_vel_std: 1.0e-5
+    aspect_meas_std: 0.1
+    init_pos_factor: 2
+    init_vel_factor: 10
   q_scale_grid: [0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
