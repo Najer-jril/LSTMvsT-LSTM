@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasil RM2 — Validasi, hasil awal</title>
+<style>
+.viz-root{color-scheme:light;--surface:#fff;--page:#f9f9f9;--text:#191919;--text2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.1);--ref:#666}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text);min-height:100vh;padding:24px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text2);font-size:14px;margin:0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border);margin-left:8px;vertical-align:middle;color:var(--text2)}
+.filters{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--page);padding:12px 0;margin:12px 0;border-bottom:1px solid var(--border)}
+.filters label{font-size:13px;color:var(--text2);display:flex;gap:6px;align-items:center}
+.filters select{font:inherit;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.chk{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--text)}
+.key{display:inline-block;width:14px;height:2px;border-radius:1px;vertical-align:middle}
+.keydot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .desc{color:var(--text2);font-size:13px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:4px 0 8px;color:var(--text2)}
+.legend span{display:flex;gap:6px;align-items:center}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sel > div{border:1px solid var(--border);border-radius:8px;padding:10px}
+.sel b{display:block;font-size:13px;color:var(--text2);font-weight:500}
+.sel span{font-size:16px;font-weight:600}
+.note{font-size:13px;color:var(--text2)}
+svg{display:block;max-width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--text2);font-size:11px}
+svg .val{fill:var(--text);font-size:12px}
+details{margin-top:10px;font-size:13px}
+summary{cursor:pointer;color:var(--text2)}
+table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:10;min-width:120px}
+.tip .h{color:var(--text2);margin-bottom:4px}
+.tip .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tip .r b{font-variant-numeric:tabular-nums}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.gal figure{margin:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.gal figcaption{padding:8px 10px;font-size:12px;color:var(--text2)}
+.gal figcaption b{color:var(--text)}
+.empty{padding:24px;text-align:center;color:var(--text2);font-size:14px;border:1px dashed var(--border);border-radius:8px}
+.panels{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<header>
+  <h1>Hasil RM2: identitas kendaraan dan penghitungan <span class="badge" id="label"></span></h1>
+  <p class="sub">ByteTrack + 5 model gerak pada deteksi YOLO26n tersimpan, 10 sekuens validasi, tanpa kehilangan (L = 0) + 9 kondisi × 5 seed. IDF1/IDSW/Frag: TrackEval, IoU 0,5, hanya frame yang diterima.</p>
+  <p class="sub"><b>Utama (proposal):</b> posisi isian ikut dihitung (§3.3.6, §3.5.2). <b>Sensitivitas: hitungan tertunda</b> (usulan audit TD-005): hitungan yang dipicu posisi isian pada track yang tidak pernah tersambung kembali dibuang. Varian sensitivitas tidak masuk uji statistik.</p>
+</header>
+<div class="filters">
+  <label>Kondisi (grafik 2–3) <select id="f-cond"></select></label>
+  <span id="f-cfg" style="display:flex;gap:12px;flex-wrap:wrap"></span>
+</div>
+<section class="card"><h2>1. Papan skor per kondisi</h2><p class="desc">Panel ΔC utama dan tertunda memakai skala yang sama. Nilai per sekuens dirata-rata atas seed; IDF1 = rata-rata 10 sekuens; IDSW, Frag, ΔC = jumlah atas 10 sekuens. ΔC = Ĉ − C (C = jumlah kendaraan GT yang melintasi garis hitung, total <span id="ctot"></span>).</p><div class="legend" id="l1"></div><div id="c1"></div></section>
+<section class="card"><h2>2. ΔC bertanda: kurang hitung vs lebih hitung</h2><p class="desc">Kiri: utama (proposal). Kanan: sensitivitas, hitungan tertunda. Biru = kurang hitung, merah = lebih hitung.</p><div id="c2"></div></section>
+<section class="card"><h2>3. Asal hitungan</h2><p class="desc">Panjang batang = Ĉ utama. Tanpa segmen "isian (tidak tersambung)" = Ĉ hitungan tertunda. Garis vertikal = C (GT).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
+<section class="card"><h2>4. IDSW menurut panjang celah k</h2><div class="empty">Menyusul.</div></section>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const D = {"label": "Validasi \u2014 hasil awal", "viz": {"font": "system-ui, -apple-system, \"Segoe UI\", sans-serif", "light": {"surface": "#ffffff", "page": "#f9f9f9", "text": "#191919", "text2": "#666666", "grid": "#e7e7e7", "axis": "#c2c2c2", "border": "rgba(11,11,11,0.10)", "reference": "#666666"}, "dark": {"surface": "#191919", "page": "#0b0b0b", "text": "#efefef", "text2": "#9c9c9c", "grid": "#303030", "axis": "#474747", "border": "rgba(255,255,255,0.10)", "reference": "#9c9c9c"}, "models": {"order": ["lstm", "tlstm", "cv", "kf"], "names": {"lstm": "LSTM", "tlstm": "T-LSTM", "cv": "CV sadar celah", "kf": "KF sadar celah", "interp": "Interpolasi linear (acuan)"}, "short": {"lstm": "LSTM", "tlstm": "T-LSTM", "cv": "CV", "kf": "KF"}, "light": {"lstm": "#257de0", "tlstm": "#f47230", "cv": "#00b894", "kf": "#f2a600"}, "dark": {"lstm": "#338ced", "tlstm": "#e76624", "cv": "#00a888", "kf": "#d28e05"}}, "handlers": {"order": ["model", "fallback_H", "fallback_F"], "names": {"model": "Ditangani model", "fallback_H": "Cadangan KF (umur < H)", "fallback_F": "Cadangan KF (k+1 > F)"}, "light": {"model": "#6a4ce2", "fallback_H": "#ee7fac", "fallback_F": "#008a17"}, "dark": {"model": "#9887ef", "fallback_H": "#e24d8b", "fallback_F": "#0aac23"}}, "sequential": ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"], "configs": {"order": ["default", "kf", "cv", "lstm", "tlstm"], "names": {"default": "ByteTrack bawaan", "kf": "KF sadar celah", "cv": "CV sadar celah", "lstm": "LSTM", "tlstm": "T-LSTM"}, "light": {"default": "#6a4ce2", "kf": "#f2a600", "cv": "#00b894", "lstm": "#257de0", "tlstm": "#f47230"}, "dark": {"default": "#9887ef", "kf": "#d28e05", "cv": "#00a888", "lstm": "#338ced", "tlstm": "#e76624"}}, "origin": {"order": ["obs", "fill_rec", "fill_never"], "names": {"obs": "Observasi nyata", "fill_rec": "Isian (tersambung kembali)", "fill_never": "Isian (tidak tersambung)"}, "light": {"obs": "#6a4ce2", "fill_rec": "#ee7fac", "fill_never": "#008a17"}, "dark": {"obs": "#9887ef", "fill_rec": "#e24d8b", "fill_never": "#0aac23"}}, "diverging": {"under": "#257de0", "over": "#ec4647", "under_dark": "#338ced", "over_dark": "#eb6263"}, "rm2_default_condition": ["random", "medium"]}, "selected": {"metric": "ade_n", "split": "val", "cv": {"w": 2, "ade_n": 0.006377923582128421}, "kf": {"q_scale": 1024.0, "ade_n": 0.01811551406923992}, "interp_reference": {"ade_n": 0.001982167047812746}, "notes": ["LSTM/T-LSTM belum dievaluasi (menunggu pelatihan)"]}, "conds": [["none", "none"], ["uniform", "light"], ["uniform", "medium"], ["uniform", "heavy"], ["random", "light"], ["random", "medium"], ["random", "heavy"], ["ge", "light"], ["ge", "medium"], ["ge", "heavy"]], "configs_present": ["cv", "default", "kf"], "rows": [{"config": "cv", "pattern": "ge", "level": "heavy", "IDSW": 162.4, "Frag": 235.8, "dC": 65.6, "dC_deferred": -36.8, "C": 467.0, "C_hat": 532.6, "C_hat_deferred": 430.2, "n_count_obs": 372.0, "n_count_fill_reconnected": 58.2, "n_count_fill_never_reconnected": 102.4, "IDF1": 0.8243813843, "MOTA": 0.7476291209, "E_pct": 14.6417983873, "E_pct_deferred": 8.2748463989, "n_seq": 10}, {"config": "cv", "pattern": "ge", "level": "light", "IDSW": 63.8, "Frag": 175.6, "dC": 77.0, "dC_deferred": 8.6, "C": 467.0, "C_hat": 544.0, "C_hat_deferred": 475.6, "n_count_obs": 439.0, "n_count_fill_reconnected": 36.6, "n_count_fill_never_reconnected": 68.4, "IDF1": 0.8587078006, "MOTA": 0.7516000369, "E_pct": 17.5516066363, "E_pct_deferred": 3.5381437121, "n_seq": 10}, {"config": "cv", "pattern": "ge", "level": "medium", "IDSW": 92.0, "Frag": 192.8, "dC": 74.4, "dC_deferred": -5.0, "C": 467.0, "C_hat": 541.4, "C_hat_deferred": 462.0, "n_count_obs": 410.4, "n_count_fill_reconnected": 51.6, "n_count_fill_never_reconnected": 79.4, "IDF1": 0.8503445245, "MOTA": 0.7508799467, "E_pct": 15.4043360339, "E_pct_deferred": 4.3934117336, "n_seq": 10}, {"config": "cv", "pattern": "none", "level": "none", "IDSW": 60.0, "Frag": 178.0, "dC": 9.0, "dC_deferred": 9.0, "C": 467.0, "C_hat": 476.0, "C_hat_deferred": 476.0, "n_count_obs": 476.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8591092524, "MOTA": 0.7502704518, "E_pct": 3.5092268842, "E_pct_deferred": 3.5092268842, "n_seq": 10}, {"config": "cv", "pattern": "random", "level": "heavy", "IDSW": 58.6, "Frag": 160.4, "dC": 108.0, "dC_deferred": 7.0, "C": 467.0, "C_hat": 575.0, "C_hat_deferred": 474.0, "n_count_obs": 298.8, "n_count_fill_reconnected": 175.2, "n_count_fill_never_reconnected": 101.0, "IDF1": 0.8561471726, "MOTA": 0.7523578839, "E_pct": 27.1120964872, "E_pct_deferred": 3.2389471639, "n_seq": 10}, {"config": "cv", "pattern": "random", "level": "light", "IDSW": 61.0, "Frag": 173.2, "dC": 98.0, "dC_deferred": 8.2, "C": 467.0, "C_hat": 565.0, "C_hat_deferred": 475.2, "n_count_obs": 428.2, "n_count_fill_reconnected": 47.0, "n_count_fill_never_reconnected": 89.8, "IDF1": 0.8575831253, "MOTA": 0.7513917139, "E_pct": 24.6581529894, "E_pct_deferred": 3.4216977467, "n_seq": 10}, {"config": "cv", "pattern": "random", "level": "medium", "IDSW": 62.0, "Frag": 166.6, "dC": 103.0, "dC_deferred": 8.2, "C": 467.0, "C_hat": 570.0, "C_hat_deferred": 475.2, "n_count_obs": 380.6, "n_count_fill_reconnected": 94.6, "n_count_fill_never_reconnected": 94.8, "IDF1": 0.8576169548, "MOTA": 0.7518792669, "E_pct": 25.4563203519, "E_pct_deferred": 3.5101592852, "n_seq": 10}, {"config": "cv", "pattern": "uniform", "level": "heavy", "IDSW": 38.0, "Frag": 91.0, "dC": -94.0, "dC_deferred": -104.0, "C": 467.0, "C_hat": 373.0, "C_hat_deferred": 363.0, "n_count_obs": 23.0, "n_count_fill_reconnected": 340.0, "n_count_fill_never_reconnected": 10.0, "IDF1": 0.8146693691, "MOTA": 0.679419221, "E_pct": 15.9597262701, "E_pct_deferred": 18.0158522989, "n_seq": 10}, {"config": "cv", "pattern": "uniform", "level": "light", "IDSW": 46.0, "Frag": 113.0, "dC": 52.0, "dC_deferred": 1.0, "C": 467.0, "C_hat": 519.0, "C_hat_deferred": 468.0, "n_count_obs": 5.0, "n_count_fill_reconnected": 463.0, "n_count_fill_never_reconnected": 51.0, "IDF1": 0.8636861059, "MOTA": 0.7599331284, "E_pct": 9.9585258817, "E_pct_deferred": 2.7184343434, "n_seq": 10}, {"config": "cv", "pattern": "uniform", "level": "medium", "IDSW": 39.0, "Frag": 111.0, "dC": 22.0, "dC_deferred": -15.0, "C": 467.0, "C_hat": 489.0, "C_hat_deferred": 452.0, "n_count_obs": 9.0, "n_count_fill_reconnected": 443.0, "n_count_fill_never_reconnected": 37.0, "IDF1": 0.8552675645, "MOTA": 0.7489890376, "E_pct": 7.8030571674, "E_pct_deferred": 4.781954157, "n_seq": 10}, {"config": "default", "pattern": "ge", "level": "heavy", "IDSW": 365.6, "Frag": 443.2, "dC": -70.0, "dC_deferred": -70.0, "C": 467.0, "C_hat": 397.0, "C_hat_deferred": 397.0, "n_count_obs": 397.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.7396292672, "MOTA": 0.6664257806, "E_pct": 15.2402710799, "E_pct_deferred": 15.2402710799, "n_seq": 10}, {"config": "default", "pattern": "ge", "level": "light", "IDSW": 108.8, "Frag": 296.4, "dC": 3.2, "dC_deferred": 3.2, "C": 467.0, "C_hat": 470.2, "C_hat_deferred": 470.2, "n_count_obs": 470.2, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8263334231, "MOTA": 0.6748525358, "E_pct": 3.2803005748, "E_pct_deferred": 3.2803005748, "n_seq": 10}, {"config": "default", "pattern": "ge", "level": "medium", "IDSW": 239.4, "Frag": 380.4, "dC": -22.8, "dC_deferred": -22.8, "C": 467.0, "C_hat": 444.2, "C_hat_deferred": 444.2, "n_count_obs": 444.2, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.7926674106, "MOTA": 0.6738261312, "E_pct": 6.6943855616, "E_pct_deferred": 6.6943855616, "n_seq": 10}, {"config": "default", "pattern": "none", "level": "none", "IDSW": 74.0, "Frag": 281.0, "dC": 8.0, "dC_deferred": 8.0, "C": 467.0, "C_hat": 475.0, "C_hat_deferred": 475.0, "n_count_obs": 475.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8303717488, "MOTA": 0.6722596124, "E_pct": 3.2061965812, "E_pct_deferred": 3.2061965812, "n_seq": 10}, {"config": "default", "pattern": "random", "level": "heavy", "IDSW": 95.2, "Frag": 301.4, "dC": 2.8, "dC_deferred": 2.8, "C": 467.0, "C_hat": 469.8, "C_hat_deferred": 469.8, "n_count_obs": 469.8, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8289738967, "MOTA": 0.6764225753, "E_pct": 3.1610471228, "E_pct_deferred": 3.1610471228, "n_seq": 10}, {"config": "default", "pattern": "random", "level": "light", "IDSW": 78.2, "Frag": 284.0, "dC": 7.8, "dC_deferred": 7.8, "C": 467.0, "C_hat": 474.8, "C_hat_deferred": 474.8, "n_count_obs": 474.8, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8304903801, "MOTA": 0.6733170388, "E_pct": 3.1474553225, "E_pct_deferred": 3.1474553225, "n_seq": 10}, {"config": "default", "pattern": "random", "level": "medium", "IDSW": 78.6, "Frag": 291.8, "dC": 6.4, "dC_deferred": 6.4, "C": 467.0, "C_hat": 473.4, "C_hat_deferred": 473.4, "n_count_obs": 473.4, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8304891084, "MOTA": 0.6745374622, "E_pct": 3.0366744367, "E_pct_deferred": 3.0366744367, "n_seq": 10}, {"config": "default", "pattern": "uniform", "level": "heavy", "IDSW": 184.0, "Frag": 299.0, "dC": -145.0, "dC_deferred": -145.0, "C": 467.0, "C_hat": 322.0, "C_hat_deferred": 322.0, "n_count_obs": 322.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.7370932675, "MOTA": 0.5512678599, "E_pct": 24.9662213742, "E_pct_deferred": 24.9662213742, "n_seq": 10}, {"config": "default", "pattern": "uniform", "level": "light", "IDSW": 158.0, "Frag": 364.0, "dC": -4.0, "dC_deferred": -4.0, "C": 467.0, "C_hat": 463.0, "C_hat_deferred": 463.0, "n_count_obs": 463.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8149187686, "MOTA": 0.6490957791, "E_pct": 2.8937908497, "E_pct_deferred": 2.8937908497, "n_seq": 10}, {"config": "default", "pattern": "uniform", "level": "medium", "IDSW": 126.0, "Frag": 324.0, "dC": -29.0, "dC_deferred": -29.0, "C": 467.0, "C_hat": 438.0, "C_hat_deferred": 438.0, "n_count_obs": 438.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8043769614, "MOTA": 0.6255354094, "E_pct": 6.7969342749, "E_pct_deferred": 6.7969342749, "n_seq": 10}, {"config": "kf", "pattern": "ge", "level": "heavy", "IDSW": 183.8, "Frag": 254.0, "dC": 6.6, "dC_deferred": -43.8, "C": 467.0, "C_hat": 473.6, "C_hat_deferred": 423.2, "n_count_obs": 372.4, "n_count_fill_reconnected": 50.8, "n_count_fill_never_reconnected": 50.4, "IDF1": 0.8290861678, "MOTA": 0.7381804936, "E_pct": 7.0292905954, "E_pct_deferred": 10.0737309555, "n_seq": 10}, {"config": "kf", "pattern": "ge", "level": "light", "IDSW": 55.4, "Frag": 184.2, "dC": 26.6, "dC_deferred": 6.2, "C": 467.0, "C_hat": 493.6, "C_hat_deferred": 473.2, "n_count_obs": 438.6, "n_count_fill_reconnected": 34.6, "n_count_fill_never_reconnected": 20.4, "IDF1": 0.8613193569, "MOTA": 0.7438933695, "E_pct": 4.7072579312, "E_pct_deferred": 3.2246821736, "n_seq": 10}, {"config": "kf", "pattern": "ge", "level": "medium", "IDSW": 106.0, "Frag": 211.0, "dC": 24.0, "dC_deferred": -7.6, "C": 467.0, "C_hat": 491.0, "C_hat_deferred": 459.4, "n_count_obs": 412.4, "n_count_fill_reconnected": 47.0, "n_count_fill_never_reconnected": 31.6, "IDF1": 0.8514741833, "MOTA": 0.7426515195, "E_pct": 5.051771907, "E_pct_deferred": 4.3742239231, "n_seq": 10}, {"config": "kf", "pattern": "none", "level": "none", "IDSW": 49.0, "Frag": 181.0, "dC": 7.0, "dC_deferred": 7.0, "C": 467.0, "C_hat": 474.0, "C_hat_deferred": 474.0, "n_count_obs": 474.0, "n_count_fill_reconnected": 0.0, "n_count_fill_never_reconnected": 0.0, "IDF1": 0.8617846785, "MOTA": 0.7433128382, "E_pct": 3.0925602176, "E_pct_deferred": 3.0925602176, "n_seq": 10}, {"config": "kf", "pattern": "random", "level": "heavy", "IDSW": 43.6, "Frag": 163.0, "dC": 32.2, "dC_deferred": 5.0, "C": 467.0, "C_hat": 499.2, "C_hat_deferred": 472.0, "n_count_obs": 300.0, "n_count_fill_reconnected": 172.0, "n_count_fill_never_reconnected": 27.2, "IDF1": 0.8647025648, "MOTA": 0.7451891387, "E_pct": 4.7197287937, "E_pct_deferred": 2.8961149961, "n_seq": 10}, {"config": "kf", "pattern": "random", "level": "light", "IDSW": 46.2, "Frag": 175.0, "dC": 31.0, "dC_deferred": 6.4, "C": 467.0, "C_hat": 498.0, "C_hat_deferred": 473.4, "n_count_obs": 427.4, "n_count_fill_reconnected": 46.0, "n_count_fill_never_reconnected": 24.6, "IDF1": 0.8623842457, "MOTA": 0.7441097416, "E_pct": 4.9216977467, "E_pct_deferred": 2.973970474, "n_seq": 10}, {"config": "kf", "pattern": "random", "level": "medium", "IDSW": 45.4, "Frag": 169.4, "dC": 32.6, "dC_deferred": 7.0, "C": 467.0, "C_hat": 499.6, "C_hat_deferred": 474.0, "n_count_obs": 380.6, "n_count_fill_reconnected": 93.4, "n_count_fill_never_reconnected": 25.6, "IDF1": 0.8628872476, "MOTA": 0.7449238386, "E_pct": 4.858144456, "E_pct_deferred": 3.0957653458, "n_seq": 10}, {"config": "kf", "pattern": "uniform", "level": "heavy", "IDSW": 67.0, "Frag": 126.0, "dC": -110.0, "dC_deferred": -119.0, "C": 467.0, "C_hat": 357.0, "C_hat_deferred": 348.0, "n_count_obs": 23.0, "n_count_fill_reconnected": 325.0, "n_count_fill_never_reconnected": 9.0, "IDF1": 0.8062093092, "MOTA": 0.6683998855, "E_pct": 18.2820453257, "E_pct_deferred": 20.3704560285, "n_seq": 10}, {"config": "kf", "pattern": "uniform", "level": "light", "IDSW": 59.0, "Frag": 137.0, "dC": 32.0, "dC_deferred": 1.0, "C": 467.0, "C_hat": 499.0, "C_hat_deferred": 468.0, "n_count_obs": 5.0, "n_count_fill_reconnected": 463.0, "n_count_fill_never_reconnected": 31.0, "IDF1": 0.8687395828, "MOTA": 0.7534362031, "E_pct": 4.3712389856, "E_pct_deferred": 2.3547979798, "n_seq": 10}, {"config": "kf", "pattern": "uniform", "level": "medium", "IDSW": 63.0, "Frag": 134.0, "dC": -2.0, "dC_deferred": -18.0, "C": 467.0, "C_hat": 465.0, "C_hat_deferred": 449.0, "n_count_obs": 11.0, "n_count_fill_reconnected": 438.0, "n_count_fill_never_reconnected": 16.0, "IDF1": 0.8575230738, "MOTA": 0.7390386694, "E_pct": 5.6667515144, "E_pct_deferred": 5.5221673751, "n_seq": 10}]};
+const NS = "http://www.w3.org/2000/svg";
+const PNAME = {uniform:"Seragam", random:"Acak", ge:"Berkelompok (GE)", all:"Semua"};
+const LNAME = {light:"Ringan", medium:"Sedang", heavy:"Berat", all:"Semua"};
+const GNAME = {linear:"Linear", turn:"Belok"};
+
+const dark = () => getComputedStyle(document.querySelector(".viz-root")).colorScheme === "dark";
+const mcol = m => (dark() ? D.viz.models.dark : D.viz.models.light)[m];
+const hcol = h => (dark() ? D.viz.handlers.dark : D.viz.handlers.light)[h];
+const mname = m => D.viz.models.names[m] || m;
+const fmt = (v, d=3) => v == null ? "–" : v.toFixed(d);
+const present = m => D.models_present.includes(m);
+
+
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+
+function el(tag, attrs={}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs={}) { const t = el("text", {x, y, ...attrs}, parent); t.textContent = s; return t; }
+function svgBox(container, w, h) { const s = el("svg", {viewBox:`0 0 ${w} ${h}`, width:w, height:h, role:"img"}); container.appendChild(s); return s; }
+function scale(d0, d1, r0, r1) { return v => r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0); }
+function niceTicks(lo, hi, n=5) {
+  const span = hi - lo || 1, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => span / s <= n) || p * 10;
+  const out = []; let v = Math.floor(lo / step) * step;
+  out.push(+v.toFixed(10));
+  while (out[out.length - 1] < hi - 1e-12) { v += step; out.push(+v.toFixed(10)); }
+  out.dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (step / Math.pow(10, Math.floor(Math.log10(step))) === 2.5 ? 1 : 0));
+  return out;
+}
+function yAxis(svg, ys, ticks, x0, x1) {
+  const dec = ticks.dec;
+  for (const t of ticks) {
+    el("line", {x1:x0, x2:x1, y1:ys(t), y2:ys(t), stroke:"var(--grid)", "stroke-width":1}, svg);
+    txt(svg, x0 - 6, ys(t) + 4, t.toFixed(dec), {"text-anchor":"end"});
+  }
+}
+const tip = document.getElementById("tip");
+function showTip(ev, head, rows) {
+  tip.replaceChildren();
+  const h = document.createElement("div"); h.className = "h"; h.textContent = head; tip.appendChild(h);
+  for (const [color, name, value, isDot] of rows) {
+    const r = document.createElement("div"); r.className = "r";
+    const l = document.createElement("span");
+    if (color) { const k = document.createElement("span"); k.className = isDot ? "keydot" : "key"; k.style.background = color; l.appendChild(k); l.append(" "); }
+    l.append(name); const b = document.createElement("b"); b.textContent = value;
+    r.append(b, l); tip.appendChild(r);
+  }
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function hoverable(node, head, rows) {
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("pointermove", e => showTip(e, head, rows()));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); showTip({clientX:b.right, clientY:b.top}, head, rows()); });
+  node.addEventListener("blur", hideTip);
+}
+function legend(id, items, shape="line") {
+  const L = document.getElementById(id); L.replaceChildren();
+  for (const [color, name] of items) {
+    const s = document.createElement("span"); const k = document.createElement("span");
+    k.className = shape === "dot" ? "keydot" : "key";
+    if (shape === "rect") { k.style.width = "12px"; k.style.height = "12px"; k.style.borderRadius = "3px"; }
+    k.style.background = color; s.append(k, document.createTextNode(name)); L.appendChild(s);
+  }
+}
+function table(container, head, rows) {
+  const d = document.createElement("details"), s = document.createElement("summary");
+  s.textContent = "Tabel data"; d.appendChild(s);
+  const t = document.createElement("table"), tr = document.createElement("tr");
+  for (const h of head) { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); }
+  t.appendChild(tr);
+  for (const r of rows) { const row = document.createElement("tr"); for (const c of r) { const td = document.createElement("td"); td.textContent = c; row.appendChild(td); } t.appendChild(row); }
+  d.appendChild(t); container.appendChild(d);
+}
+function empty(c, msg) { const e = document.createElement("div"); e.className = "empty"; e.textContent = msg; c.appendChild(e); }
+
+
+const CN = c => D.viz.configs.names[c] || c;
+const ccol = c => (dark() ? D.viz.configs.dark : D.viz.configs.light)[c];
+const ocol = o => (dark() ? D.viz.origin.dark : D.viz.origin.light)[o];
+const dv = s => dark() ? D.viz.diverging[s + "_dark"] : D.viz.diverging[s];
+const condName = ([p, l]) => p === "none" ? "Tanpa kehilangan" : `${PNAME[p]} · ${LNAME[l]}`;
+const condShort = ([p, l]) => p === "none" ? "L = 0" : `${{uniform:"Seragam", random:"Acak", ge:"GE"}[p]} ${{light:"R", medium:"S", heavy:"B"}[l]}`;
+const st = {cfgs:new Set(D.viz.configs.order),
+  cond:Math.max(0, D.conds.findIndex(c => c[0] === D.viz.rm2_default_condition[0] && c[1] === D.viz.rm2_default_condition[1]))};
+const cfgs = () => D.viz.configs.order.filter(c => st.cfgs.has(c) && D.configs_present.includes(c));
+const row = (c, [p, l]) => D.rows.find(r => r.config === c && r.pattern === p && r.level === l);
+document.getElementById("label").textContent = D.label;
+{ const r0 = D.rows.find(r => r.pattern === "none"); document.getElementById("ctot").textContent = r0 ? r0.C : "–"; }
+
+function initF() {
+  const fc = document.getElementById("f-cond");
+  D.conds.forEach((c, i) => fc.add(new Option(condName(c), i)));
+  fc.value = st.cond;
+  fc.onchange = () => { st.cond = +fc.value; render(); };
+  const fg = document.getElementById("f-cfg");
+  for (const c of D.viz.configs.order) {
+    const lab = document.createElement("label"); lab.className = "chk";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true; cb.disabled = !D.configs_present.includes(c);
+    cb.onchange = () => { cb.checked ? st.cfgs.add(c) : st.cfgs.delete(c); render(); };
+    const k = document.createElement("span"); k.className = "keydot"; k.dataset.cfg = c;
+    lab.append(cb, k, document.createTextNode(CN(c) + (D.configs_present.includes(c) ? "" : " (belum ada)")));
+    fg.appendChild(lab);
+  }
+}
+
+function dotPanel(svg, oy, title, key, dec, cs, W, ph, shareKeys) {
+  const m = {l:56, r:16, t:22};
+  const vals = D.conds.flatMap(cd => cs.flatMap(c => (shareKeys || [key]).map(k => (row(c, cd) || {})[k]))).filter(v => v != null);
+  if (!vals.length) return;
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const tk = niceTicks(lo, hi, 4), y = scale(tk[0], tk[tk.length - 1], oy + m.t + ph, oy + m.t);
+  txt(svg, m.l, oy + 14, title, {class:"val", "font-weight":600});
+  yAxis(svg, y, tk, m.l, W - m.r);
+  if (lo < 0) el("line", {x1:m.l, x2:W - m.r, y1:y(0), y2:y(0), stroke:"var(--axis)", "stroke-width":1}, svg);
+  const bw = (W - m.l - m.r) / D.conds.length;
+  D.conds.forEach((cd, i) => {
+    const x0 = m.l + i * bw, step = bw / (cs.length + 1);
+    cs.forEach((c, k) => {
+      const r = row(c, cd); if (!r || r[key] == null) return;
+      const x = x0 + step * (k + 1);
+      el("circle", {cx:x, cy:y(r[key]), r:4.5, fill:ccol(c), stroke:"var(--surface)", "stroke-width":2}, svg);
+    });
+    const hit = el("rect", {x:x0, y:oy + m.t, width:bw, height:ph, fill:"transparent"}, svg);
+    hoverable(hit, `${title} · ${condName(cd)}`, () => cs.map(c => [ccol(c), CN(c), (row(c, cd) || {})[key] == null ? "–" : (+(row(c, cd)[key])).toFixed(dec), true]));
+    if (i) el("line", {x1:x0, x2:x0, y1:oy + m.t, y2:oy + m.t + ph, stroke:"var(--grid)"}, svg);
+  });
+}
+function c1() {
+  const c = document.getElementById("c1"); c.replaceChildren(); const cs = cfgs();
+  legend("l1", cs.map(k => [ccol(k), CN(k)]), "dot");
+  const panels = [["IDF1 (lebih tinggi lebih baik)", "IDF1", 3], ["IDSW (lebih rendah lebih baik)", "IDSW", 0],
+    ["Frag", "Frag", 0], ["ΔC utama (proposal)", "dC", 0], ["ΔC sensitivitas: hitungan tertunda", "dC_deferred", 0]];
+  const W = 1080, ph = 150, H = panels.length * (ph + 40) + 30, svg = svgBox(c, W, H);
+  panels.forEach(([t, k, d], i) => dotPanel(svg, i * (ph + 40), t, k, d, cs, W, ph,
+    k.startsWith("dC") ? ["dC", "dC_deferred"] : null));   // both ΔC panels share one scale
+  const bw = (W - 72) / D.conds.length;
+  D.conds.forEach((cd, i) => txt(svg, 56 + (i + 0.5) * bw, H - 8, condShort(cd), {"text-anchor":"middle"}));
+  const rows = [];
+  for (const cd of D.conds) for (const k of cs) { const r = row(k, cd); if (r) rows.push([condName(cd), CN(k), r.IDF1.toFixed(3), r.IDSW.toFixed(1), r.Frag.toFixed(1), r.dC.toFixed(1), r.dC_deferred.toFixed(1), r.E_pct.toFixed(1), r.E_pct_deferred.toFixed(1)]); }
+  table(c, ["Kondisi", "Konfigurasi", "IDF1", "IDSW", "Frag", "ΔC utama", "ΔC tertunda", "E% utama", "E% tertunda"], rows);
+}
+function c2() {
+  const c = document.getElementById("c2"); c.replaceChildren(); const cs = cfgs(), cd = D.conds[st.cond];
+  const vals = cs.flatMap(k => { const r = row(k, cd); return r ? [r.dC, r.dC_deferred] : []; });
+  if (!vals.length) return empty(c, "Tidak ada data.");
+  const lim = Math.max(1, ...vals.map(Math.abs)), tk = niceTicks(-lim, lim, 6);
+  const W = 1080, pw = 520, bar = 20, gap = 10, m = {l:140, t:28}, H = m.t + cs.length * (bar + gap) + 30, svg = svgBox(c, W, H);
+  [["utama (proposal)", "dC", 0], ["sensitivitas: hitungan tertunda", "dC_deferred", pw + 20]].forEach(([title, key, ox]) => {
+    const x = scale(tk[0], tk[tk.length - 1], ox + m.l, ox + pw);
+    txt(svg, ox + m.l, 14, title, {class:"val", "font-weight":600});
+    for (const t of tk) { el("line", {x1:x(t), x2:x(t), y1:m.t, y2:H - 26, stroke: t === 0 ? "var(--axis)" : "var(--grid)"}, svg); txt(svg, x(t), H - 10, String(t), {"text-anchor":"middle"}); }
+    cs.forEach((k, i) => {
+      const r = row(k, cd); if (!r) return; const v = r[key], yy = m.t + i * (bar + gap);
+      if (key === "dC") txt(svg, ox + m.l - 8, yy + bar / 2 + 4, CN(k), {"text-anchor":"end"});
+      const x0 = x(Math.min(0, v)), w = Math.abs(x(v) - x(0));
+      const p = el("rect", {x:x0, y:yy, width:Math.max(w, 1), height:bar, rx:3, fill: v < 0 ? dv("under") : dv("over")}, svg);
+      hoverable(p, `${CN(k)} · ${title}`, () => [[null, "ΔC", v.toFixed(1)], [null, "E%", (key === "dC" ? r.E_pct : r.E_pct_deferred).toFixed(1) + "%"]]);
+      txt(svg, v < 0 ? x0 - 4 : x0 + w + 4, yy + bar / 2 + 4, (v > 0 ? "+" : "") + v.toFixed(1), {class:"val", "text-anchor": v < 0 ? "end" : "start"});
+    });
+  });
+}
+function c3() {
+  const c = document.getElementById("c3"); c.replaceChildren(); const cs = cfgs(), cd = D.conds[st.cond], O = D.viz.origin;
+  legend("l3", O.order.map(o => [ocol(o), O.names[o]]), "rect");
+  const key = {obs:"n_count_obs", fill_rec:"n_count_fill_reconnected", fill_never:"n_count_fill_never_reconnected"};
+  const rs = cs.map(k => row(k, cd)).filter(Boolean); if (!rs.length) return empty(c, "Tidak ada data.");
+  const mx = Math.max(...rs.map(r => r.C_hat), rs[0].C), tk = niceTicks(0, mx, 6);
+  const W = 1080, bar = 22, gap = 10, m = {l:140, r:60, t:10}, H = m.t + cs.length * (bar + gap) + 30, svg = svgBox(c, W, H);
+  const x = scale(0, tk[tk.length - 1], m.l, W - m.r);
+  for (const t of tk) { el("line", {x1:x(t), x2:x(t), y1:m.t, y2:H - 26, stroke:"var(--grid)"}, svg); txt(svg, x(t), H - 10, String(t), {"text-anchor":"middle"}); }
+  const rows = [];
+  cs.forEach((k, i) => {
+    const r = row(k, cd); if (!r) return; const yy = m.t + i * (bar + gap);
+    txt(svg, m.l - 8, yy + bar / 2 + 4, CN(k), {"text-anchor":"end"});
+    let acc = 0;
+    O.order.forEach(o => {
+      const v = r[key[o]]; if (v <= 0) return;
+      const p = el("rect", {x:x(acc) + (acc > 0 ? 1 : 0), y:yy, width:Math.max(x(acc + v) - x(acc) - (acc > 0 ? 2 : 1), 0.5), height:bar, fill:ocol(o)}, svg);
+      hoverable(p, CN(k), () => O.order.map(q => [ocol(q), O.names[q], r[key[q]].toFixed(1)]).concat([[null, "Ĉ utama", r.C_hat.toFixed(1)], [null, "Ĉ tertunda", r.C_hat_deferred.toFixed(1)], [null, "C (GT)", String(r.C)]]));
+      acc += v;
+    });
+    txt(svg, x(acc) + 6, yy + bar / 2 + 4, `Ĉ ${r.C_hat.toFixed(0)} · tertunda ${r.C_hat_deferred.toFixed(0)}`, {class:"val"});
+    rows.push([CN(k), r.n_count_obs.toFixed(1), r.n_count_fill_reconnected.toFixed(1), r.n_count_fill_never_reconnected.toFixed(1), r.C_hat.toFixed(1), r.C_hat_deferred.toFixed(1), r.C]);
+  });
+  const xc = x(rs[0].C);
+  el("line", {x1:xc, x2:xc, y1:m.t - 4, y2:H - 26, stroke:"var(--text)", "stroke-width":1.5, "stroke-dasharray":"4 3"}, svg);
+  txt(svg, xc + 4, H - 28, `C = ${rs[0].C}`, {class:"val"});
+  table(c, ["Konfigurasi", "Observasi", "Isian tersambung", "Isian tidak tersambung", "Ĉ utama", "Ĉ tertunda", "C"], rows);
+}
+function render() {
+  document.querySelectorAll("#f-cfg .keydot").forEach(k => k.style.background = ccol(k.dataset.cfg));
+  c1(); c2(); c3();
+}
+initF(); render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script>
+</body>
+</html>

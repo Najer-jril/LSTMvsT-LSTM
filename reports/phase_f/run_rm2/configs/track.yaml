@@ -1,0 +1,18 @@
+# Tracker and counting (proposal §3.3.6, §3.5.2).
+ultralytics_version: 8.4.194
+# ByteTrack association parameters: ultralytics bytetrack.yaml defaults (same as EXP-5 seleksi).
+bytetrack:
+  track_high_thresh: 0.25
+  track_low_thresh: 0.1
+  new_track_thresh: 0.25
+  match_thresh: 0.8
+  fuse_score: true
+max_lost_frames: 75          # same for all configs, checked BEFORE association (original frame index)
+# Five configurations. default = ByteTrack as is (one KF predict per tracker call, q = 1).
+# kf / cv / lstm / tlstm are gap-aware: KF (q from configs/selected.yaml) predicts once per
+# elapsed frame; cv / lstm / tlstm replace only the position used for association and counting.
+configs: [default, kf, cv, lstm, tlstm]
+eval:
+  iou_threshold: 0.5
+  received_frames_only: true
+  ignored_center_inside: true   # GT and tracker boxes with center in an ignored region are not evaluated
