@@ -29,6 +29,9 @@ render:
   line_color: "#ffffff"
   zone_color: "#9c9c9c"
   lost_color: "#dc3c3d"
+  # ID switch label "#old -> #new" (validation demo only, needs GT), shown for 2 s at 25 fps.
+  switch_color: "#6a4ce2"
+  switch_label_frames: 50
 demo:
   split: val
   default_pairs: [[default, lstm], [default, tlstm], [default, kf]]

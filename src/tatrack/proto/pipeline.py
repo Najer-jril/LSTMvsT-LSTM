@@ -21,7 +21,7 @@ from tatrack.data.split import xml_path
 from tatrack.data.xml_reader import image_size, read_sequence
 from tatrack.proto.render import SideTrack, render
 from tatrack.proto.video import Mp4Writer, frames, probe
-from tatrack.rm2.metrics import count_metrics, gt_by_frame, tracking_metrics
+from tatrack.rm2.metrics import count_metrics, gt_by_frame, id_switch_events, tracking_metrics
 from tatrack.sim.mask import gap_lengths, make_mask
 from tatrack.track.detect import load_detections, load_detector
 from tatrack.track.run import Zones, gt_count, run_sequence
@@ -104,9 +104,11 @@ def _fmt(sec: float) -> str:
     return f"{int(sec // 60):02d}:{int(sec % 60):02d}"
 
 
-def _sides(ctx, left, right, res_l, ev_l, res_r, ev_r):
-    tp = ctx.cfg["prototype"]["render"]["trail_points"]
-    return [(ctx.name(left), SideTrack(ev_l, res_l.counts, tp)), (ctx.name(right), SideTrack(ev_r, res_r.counts, tp))]
+def _sides(ctx, left, right, res_l, ev_l, res_r, ev_r, sw_l=None, sw_r=None):
+    rc = ctx.cfg["prototype"]["render"]
+    tp, nf = rc["trail_points"], (rc["switch_label_frames"] if sw_l is not None else 0)
+    return [(ctx.name(left), SideTrack(ev_l, res_l.counts, tp, sw_l, nf)),
+            (ctx.name(right), SideTrack(ev_r, res_r.counts, tp, sw_r, nf))]
 
 
 def _writer(out_mp4, w, h, fps, rc):
@@ -214,16 +216,19 @@ def run_demo(ctx: Ctx, seq_name: str, pattern: str, level: str | None, seed: int
     C = gt_count(seq.segments, ly, seq.ignored_regions, exclude)
     ev = ctx.cfg["track"]["eval"]
     eval_frames = [f for a, b in blocks for f in range(a, b + 1) if mask[f - first]]
-    metrics = {}
+    metrics, switches = {}, {}
     for side, (res, _) in out.items():
         tm = tracking_metrics(res.outputs, gt, eval_frames, seq.ignored_regions, ev["iou_threshold"],
                               ev["ignored_center_inside"])
         metrics[side] = {**tm, **count_metrics(C, res.counts)}
+        switches[side] = id_switch_events(res.outputs, gt, eval_frames, seq.ignored_regions,
+                                          ev["iou_threshold"], ev["ignored_center_inside"])
     out_dir.mkdir(parents=True, exist_ok=True)
     w = _writer(out_dir / "video.mp4", W, H, dc["video"]["fps"], rc)
     imgs = (cv2.imread(str(images / f"img{f:05d}.jpg")) for f in range(first, last + 1))
     (rl, el_), (rr, er) = out["left"], out["right"]
-    render(imgs, first, T, mask, _sides(ctx, left, right, rl, el_, rr, er), ((0, ly), (W, ly)),
+    render(imgs, first, T, mask, _sides(ctx, left, right, rl, el_, rr, er, switches["left"], switches["right"]),
+           ((0, ly), (W, ly)),
            seq.ignored_regions, [], rc, w, progress=lambda fr: progress("render", fr))
     w.close()
     gs = gap_summary(mask, pc["gap_hist_bins"])
@@ -233,6 +238,6 @@ def run_demo(ctx: Ctx, seq_name: str, pattern: str, level: str | None, seed: int
               "totalFrames": T, "firstFrame": first, **gs, "lineY": ly, "C": C,
               "models": {"left": ctx.name(left), "right": ctx.name(right), "leftConfig": left, "rightConfig": right},
               "counts": {"baseline": metrics["left"]["C_hat"], "lstm": metrics["right"]["C_hat"]},
-              "metrics": metrics, "label": "Validasi — hasil awal"}
+              "metrics": metrics, "switches": switches, "label": "Validasi — hasil awal"}
     (out_dir / "result.json").write_text(json.dumps(result, default=float))
     return result

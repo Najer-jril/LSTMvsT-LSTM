@@ -17,8 +17,15 @@ def bgr(hexcol: str) -> tuple[int, int, int]:
 class SideTrack:
     """Per-frame drawing state of one tracker, rebuilt from run_sequence recorder events."""
 
-    def __init__(self, events: list[dict], counts: list[dict], trail_points: int):
+    def __init__(self, events: list[dict], counts: list[dict], trail_points: int,
+                 switches: list[dict] | None = None, switch_frames: int = 0):
         self.by_frame = {e["frame"]: e for e in events}
+        self.switch_at = defaultdict(dict)        # frame -> {new_id: old_id}
+        for sw in switches or []:
+            self.switch_at[sw["frame"]][sw["new_id"]] = sw["old_id"]
+        self.switch_frames = switch_frames
+        self.active_sw: dict[int, tuple[int, int]] = {}   # new_id -> (old_id, until_frame)
+        self.n_switch = 0
         self.fills = defaultdict(dict)            # frame -> {gid: (x, y)}
         for e in events:
             for gid, pts in e["points"].items():
@@ -48,6 +55,10 @@ class SideTrack:
                     start = self.trails[gid][-1] if self.trails[gid] else p
                     self.gap_paths[gid] = [start]
                 self.gap_paths[gid].append(p)
+        for new, old in self.switch_at.get(f, {}).items():
+            self.active_sw[new] = (old, f + self.switch_frames)
+            self.n_switch += 1
+        self.active_sw = {k: v for k, v in self.active_sw.items() if v[1] >= f}
         n = int(np.searchsorted(self.count_frames, f, side="right"))
         return boxes, self.gap_paths, n
 
@@ -80,7 +91,8 @@ def _zones(img, rects, polys, color, step):
     return cv2.addWeighted(over, 0.8, img, 0.2, 0) if sel.any() else img
 
 
-def draw_panel(img, rc, title, boxes, gap_paths, n, received, line, rects, polys, trails):
+def draw_panel(img, rc, title, boxes, gap_paths, n, received, line, rects, polys, trails,
+               switches: dict | None = None, n_switch: int | None = None):
     scale = rc["panel_scale"]
     out = img.copy()
     if not received:
@@ -90,15 +102,28 @@ def draw_panel(img, rc, title, boxes, gap_paths, n, received, line, rects, polys
     cv2.line(out, (int(ax), int(ay)), (int(bx), int(by)), bgr(rc["line_color"]), 2, cv2.LINE_AA)
     cols = [bgr(c) for c in rc["id_colors"]]
     col = lambda gid: cols[gid % len(cols)]
+    shown = {gid for gid, _ in boxes} | set(gap_paths)          # only tracks visible in this frame
     for gid, pts in trails.items():
-        if len(pts) > 1:
+        if gid in shown and len(pts) > 1:
             cv2.polylines(out, [np.asarray(pts, np.int32)], False, col(gid), 2, cv2.LINE_AA)
     for gid, pts in gap_paths.items():
         _dashed(out, pts, col(gid), 2, rc["dash_px"])
         x, y = pts[-1]
         cv2.circle(out, (int(x), int(y)), 4, col(gid), -1, cv2.LINE_AA)
+    switches = switches or {}
     for gid, (x1, y1, x2, y2) in boxes:
         c = col(gid)
+        if gid in switches:                           # ID switch: "#old -> #new" in a highlight frame
+            sc = bgr(rc["switch_color"])
+            cv2.rectangle(out, (int(x1) - 3, int(y1) - 3), (int(x2) + 3, int(y2) + 3), sc, 4)
+            label = f"#{switches[gid][0] % 1_000_000} -> #{gid % 1_000_000}"
+            (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, rc["font_scale"] * 1.4, 2)
+            lx = int(min(max(x1 - 3, 0), out.shape[1] - tw - 13))     # keep the label inside the frame
+            ly = int(max(y1 - 3, th + 11))
+            cv2.rectangle(out, (lx, ly - th - 11), (lx + tw + 13, ly), sc, -1)
+            cv2.putText(out, label, (lx + 6, ly - 6), cv2.FONT_HERSHEY_SIMPLEX, rc["font_scale"] * 1.4,
+                        (255, 255, 255), 2, cv2.LINE_AA)
+            continue
         cv2.rectangle(out, (int(x1), int(y1)), (int(x2), int(y2)), c, rc["box_thickness"])
         label = f"ID {gid % 1_000_000}"
         (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, rc["font_scale"], 1)
@@ -108,7 +133,7 @@ def draw_panel(img, rc, title, boxes, gap_paths, n, received, line, rects, polys
     out = cv2.resize(out, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
     head = np.full((rc["header_px"], out.shape[1], 3), 25, np.uint8)
     cv2.putText(head, title, (10, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (239, 239, 239), 1, cv2.LINE_AA)
-    txt = f"Terhitung: {n}"
+    txt = f"Terhitung: {n}" if n_switch is None else f"Ganti ID: {n_switch}   Terhitung: {n}"
     (tw, _), _ = cv2.getTextSize(txt, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
     cv2.putText(head, txt, (out.shape[1] - tw - 10, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (239, 239, 239), 2, cv2.LINE_AA)
     if not received:
@@ -131,7 +156,9 @@ def render(frame_iter, first: int, n_frames: int, mask: np.ndarray, sides: list[
         panels = []
         for title, st in sides:
             boxes, gaps, n = st.advance(f, received)
-            panels.append(draw_panel(held, rc, title, boxes, gaps, n, received, line, rects, polys, st.trails))
+            sw = {k: v for k, v in st.active_sw.items()} if st.switch_frames else None
+            panels.append(draw_panel(held, rc, title, boxes, gaps, n, received, line, rects, polys, st.trails,
+                                     sw, st.n_switch if st.switch_frames else None))
         sep = np.full((panels[0].shape[0], 4, 3), 11, np.uint8)
         writer.write(np.hstack([panels[0], sep, panels[1]]))
         if progress and i % 50 == 0:
