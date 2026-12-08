@@ -1,0 +1,38 @@
+# Prototype (proposal §3.4, brief §8).
+data_dir: prototype/data            # uploads, jobs, demo cache
+runs_dir: runs                      # trained runs (best.pt) for LSTM / T-LSTM
+upload:
+  fps_min: 20
+  fps_max: 30
+  max_duration_s: 600
+# Right panel of the upload page: the model selected from RM2 (proposal §3.4.1).
+# If its checkpoint is not available, the KF fallback is shown as "penyambungan sadar celah".
+right_model: lstm
+names: {default: ByteTrack bawaan, kf: Penyambungan sadar celah (KF), cv: CV sadar celah, lstm: LSTM, tlstm: T-LSTM}
+patterns: {"Tanpa simulasi": none, "Seragam": uniform, "Acak": random, "Berkelompok": ge}
+levels: {"Ringan": light, "Sedang": medium, "Berat": heavy}
+gap_hist_bins: [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 10], [11, null]]
+render:
+  panel_scale: 0.75
+  header_px: 34
+  trail_points: 40
+  box_thickness: 2
+  font_scale: 0.5
+  hatch_step_px: 14
+  dash_px: 6
+  lost_dim: 0.55               # held frame brightness on lost frames
+  crf: 23
+  preset: veryfast
+  # BGR. Track ids use the 8 reference categorical hues (video overlay only).
+  id_colors: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+  line_color: "#ffffff"
+  zone_color: "#9c9c9c"
+  lost_color: "#dc3c3d"
+demo:
+  split: val
+  default_pairs: [[default, lstm], [default, tlstm], [default, kf]]
+  # Precomputed before the presentation (python -m tatrack.proto.precompute).
+  precompute:
+    sequences: [MVI_63521, MVI_40152, MVI_39931, MVI_20012]
+    conditions: [[ge, heavy, 0], [random, medium, 0], [uniform, heavy, 0], [none, null, 0]]
+    pairs: [[default, lstm], [default, tlstm], [default, kf], [lstm, tlstm]]
