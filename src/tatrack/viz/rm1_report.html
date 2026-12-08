@@ -64,6 +64,7 @@ th:first-child,td:first-child{text-align:left}
   <span id="f-models" style="display:flex;gap:12px;flex-wrap:wrap"></span>
 </div>
 <section class="card"><h2>Model terpilih (seleksi di validasi)</h2><p class="desc">Kriteria: ADE<sub>n</sub>, median per sekuens → rata-rata 5 seed → rata-rata 10 sekuens × 9 kondisi. Kumpulan celah sama untuk semua model: umur track ≥ 75 frame dan k+1 ≤ 75.</p><div class="sel" id="selected"></div><p class="note" id="notes"></p></section>
+<section class="card"><h2>0. Kurva pelatihan (Fase D)</h2><p class="desc">ADE validasi (px, rata-rata atas F langkah, mask validasi tetap) per epoch. Satu panel per keluarga × F; garis = H (terang → gelap: 25 → 75); titik = epoch terbaik (best.pt). Pelatihan berhenti 10 epoch sesudah epoch terbaik (early stopping) atau di epoch 100. Skala y tiap F berbeda karena ADE dirata-rata atas F langkah.</p><div class="legend" id="l0"></div><div id="c0"></div></section>
 <section class="card"><h2>1. Peta panas H × F: ADE<sub>n</sub> LSTM dan T-LSTM</h2><p class="desc">Setiap sel = satu run. Sel bercincin = terbaik di panel itu. Mengikuti filter pola dan tingkat.</p><div id="c1"></div></section>
 <section class="card"><h2>2. Papan skor per pola × tingkat</h2><p class="desc">Titik = rata-rata 10 sekuens; garis vertikal = rentang antarkuartil antar-sekuens; garis putus-putus = interpolasi linear (acuan offline, memakai posisi sesudah celah).</p><div class="legend" id="l2"></div><div id="c2"></div></section>
 <section class="card"><h2>3. Galat menurut panjang celah k</h2><p class="desc">ADE<sub>n</sub> per bin panjang celah. Angka di bawah sumbu = jumlah celah per bin (semua seed).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
@@ -203,6 +204,41 @@ function renderSelected() {
     c.appendChild(p); table(c, ["H", "Celah dengan umur ≥ H", "Penyeberangan garis dengan umur ≥ H"], rows);
     c.querySelector("details:last-of-type").open = true;
   }
+}
+
+// ---- 0. training curves ----------------------------------------------------------------
+function c0() {
+  const c = document.getElementById("c0"); c.replaceChildren();
+  if (!D.training.length) return empty(c, "Belum ada riwayat pelatihan.");
+  const ramp = dark() ? D.viz.H_ramp.dark : D.viz.H_ramp.light;
+  legend("l0", Object.entries(ramp).map(([H, col]) => [col, `H = ${H}`]));
+  const fams = [["lstm", null, "LSTM"], ["tlstm", "log", "T-LSTM (g = log)"], ["tlstm", "inv", "T-LSTM (g = inv)"]]
+    .filter(([k, g]) => D.training.some(r => r.kind === k && (r.g || null) === g));
+  const Fs = [...new Set(D.training.map(r => r.F))].sort((a, b) => a - b);
+  const pw = 340, ph = 170, m = {l:44, t:24, b:30}, W = Fs.length * (pw + 12), H = fams.length * (ph + m.t + m.b);
+  const svg = svgBox(c, W, H), maxEp = Math.max(...D.training.map(r => r.epoch));
+  fams.forEach(([kind, g, title], fi) => Fs.forEach((F, j) => {
+    const ox = j * (pw + 12), oy = fi * (ph + m.t + m.b);
+    const rows = D.training.filter(r => r.kind === kind && (r.g || null) === g && r.F === F);
+    const ys = rows.map(r => r.val_ade_px); if (!ys.length) return;
+    const tk = niceTicks(Math.min(...ys) * 0.95, Math.max(...ys), 4);
+    const y = scale(tk[0], tk[tk.length - 1], oy + m.t + ph, oy + m.t), x = scale(1, maxEp, ox + m.l, ox + pw - 8);
+    txt(svg, ox + m.l, oy + 14, `${title} · F = ${F}`, {class:"val", "font-weight":600});
+    yAxis(svg, y, tk, ox + m.l, ox + pw - 8);
+    [1, 25, 50, 75, 100].filter(e => e <= maxEp).forEach(e => txt(svg, x(e), oy + m.t + ph + 14, String(e), {"text-anchor":"middle"}));
+    if (fi === fams.length - 1) txt(svg, ox + m.l, oy + m.t + ph + 28, "epoch");
+    for (const Hh of Object.keys(ramp)) {
+      const r = rows.filter(q => String(q.H) === Hh).sort((a, b) => a.epoch - b.epoch); if (!r.length) continue;
+      el("path", {d:"M" + r.map(q => `${x(q.epoch)},${y(q.val_ade_px)}`).join("L"), fill:"none", stroke:ramp[Hh], "stroke-width":2, "stroke-linejoin":"round"}, svg);
+      const best = r.reduce((a, b) => b.val_ade_px < a.val_ade_px ? b : a);
+      const dot = el("circle", {cx:x(best.epoch), cy:y(best.val_ade_px), r:4.5, fill:ramp[Hh], stroke:"var(--surface)", "stroke-width":2}, svg);
+      const s = D.training_summary.find(q => q.run === r[0].run) || {};
+      hoverable(dot, r[0].run, () => [[ramp[Hh], "ADE terbaik (px)", best.val_ade_px.toFixed(2), true], [null, "epoch terbaik", String(best.epoch)],
+        [null, "epoch total", String(s.epochs ?? "–")], [null, "berhenti", s.stop === "max_epochs" ? "batas 100 epoch" : "early stopping"]]);
+    }
+  }));
+  table(c, ["Run", "Epoch total", "Epoch terbaik", "ADE val terbaik (px)", "Berhenti", "Detik/epoch", "Jam latih"],
+    D.training_summary.map(s => [s.run, s.epochs, s.best_epoch, s.best_val_ade_px.toFixed(2), s.stop === "max_epochs" ? "batas 100 epoch" : "early stopping", s.sec_per_epoch.toFixed(1), s.train_hours.toFixed(2)]));
 }
 
 // ---- 1. heatmap -----------------------------------------------------------------------
@@ -424,7 +460,7 @@ function c7() {
 document.getElementById("minstep").textContent = `≥ ${D.min_step_gaps} celah`;
 function render() {
   document.querySelectorAll("#f-models .key").forEach(k => k.style.background = mcol(k.dataset.model));
-  c1(); c2(); c3(); c4(); c5(); c6(); c7();
+  c0(); c1(); c2(); c3(); c4(); c5(); c6(); c7();
 }
 initFilters(); renderSelected(); render();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);

@@ -89,6 +89,12 @@ def build(results: Path, rm1_cfg: dict, sim_cfg: dict, viz: dict, selected: dict
         data["heatmap"] = heatmap(pd.read_csv(results / "rm1_neural.csv"))
     if (results / "rm1_handlers.csv").exists():
         data["handlers"] = handlers(pd.read_csv(results / "rm1_handlers.csv"))
+    data["training"], data["training_summary"] = [], []
+    tdir = results.parent / "phase_d"
+    if (tdir / "training_histories.csv").exists():
+        th = pd.read_csv(tdir / "training_histories.csv")
+        data["training"] = json.loads(th[["run", "kind", "g", "H", "F", "epoch", "val_ade_px"]].to_json(orient="records"))
+        data["training_summary"] = json.loads(pd.read_csv(tdir / "training_summary.csv").to_json(orient="records"))
     return data
 
 

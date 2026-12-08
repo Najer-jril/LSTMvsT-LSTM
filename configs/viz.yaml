@@ -47,3 +47,7 @@ origin:
 # Diverging (signed count error): blue = under-count, red = over-count, gray midpoint.
 diverging: {under: "#257de0", over: "#ec4647", under_dark: "#338ced", over_dark: "#eb6263"}
 rm2_default_condition: [random, medium]   # condition shown first in RM2 charts 2-3
+# Ordinal ramp for history length H (training curves): light -> dark = H25 -> H75. Validated (--ordinal).
+H_ramp:
+  light: {"25": "#84b9f3", "50": "#257de0", "75": "#0f4a96"}
+  dark: {"25": "#9dc8f7", "50": "#338ced", "75": "#1757ac"}
