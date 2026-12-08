@@ -1,0 +1,6 @@
+# Detector (YOLO26n). Used from Phase F.
+ultralytics_version: 8.4.194
+weights: null          # TODO: path to YOLO26n weights (ask user)
+weights_sha256: null   # TODO: checked every time weights are loaded
+conf_min: 0.01
+cache_splits: [val]    # only validation detections before final evaluation

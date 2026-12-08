@@ -1,0 +1,23 @@
+# Frame-loss simulator (proposal §3.3.4, Table 3.7). Used from Phase B.
+# Mask: 1 = frame received, 0 = frame lost. Same mask for all vehicles in a sequence.
+first_frame_always_received: true
+fps: 25
+seeds: [0, 1, 2, 3, 4]
+levels:
+  light:
+    uniform_fps: 10
+    random_L: 0.05        # fallback value (no pilot study yet) [DEVIATION, logged]
+    ge_L: 0.05            # fallback value [DEVIATION, logged]
+    ge_burst_mean: 2      # fallback value [DEVIATION, logged]
+  medium:
+    uniform_fps: 8
+    random_L: 0.10
+    ge_L: 0.10
+    ge_burst_mean: 5
+  heavy:
+    uniform_fps: 6
+    random_L: 0.20
+    ge_L: 0.20
+    ge_burst_mean: 10
+patterns: [uniform, random, ge]
+gap_len_bins: [[1, 2], [3, 9], [10, 25], [26, null]]

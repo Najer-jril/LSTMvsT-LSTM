@@ -1,0 +1,7 @@
+# Model-selection rule, fixed before seeing any result (brief §6). Used from Phase E.
+split: val
+metric: ade_n
+aggregation: [median_per_sequence, mean_over_seeds, mean_over_sequences_and_conditions]
+common_gap_set:
+  min_history: 75
+  max_k_plus_1: 75
