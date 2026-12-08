@@ -1,0 +1,19 @@
+{
+ "model": "yolo26n",
+ "epochs_run": 27,
+ "early_stop": true,
+ "best_epoch": 17,
+ "train_hours": 1.14,
+ "min_per_epoch_median": 2.51,
+ "optimizer": "auto",
+ "lr0": 0.01,
+ "n_train_img": 13836,
+ "gpus": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "sessions": 1,
+ "mAP50": 0.9547104583828427,
+ "mAP50-95": 0.7373775732771355,
+ "precision": 0.9369290167462794,
+ "recall": 0.920165832290363
+}

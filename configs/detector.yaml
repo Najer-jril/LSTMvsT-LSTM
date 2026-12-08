@@ -1,6 +1,12 @@
-# Detector (YOLO26n). Used from Phase F.
+# Detector (YOLO26n fine-tuned on UA-DETRAC, EXP-5 variant run, stride-5 frames).
+# Source: /Users/najer/TA/ta_lintasan/data/exp5/varian/exp5_varian_yolo26/yolo26n_detrac_s5/weights/best.pt
+#   best epoch 17 of 27 (early stop), val mAP50 0.9547, mAP50-95 0.7374; trained with ultralytics 8.4.194.
 ultralytics_version: 8.4.194
-weights: null          # TODO: path to YOLO26n weights (ask user)
-weights_sha256: null   # TODO: checked every time weights are loaded
-conf_min: 0.01
-cache_splits: [val]    # only validation detections before final evaluation
+weights: models/detector/yolo26n_detrac_s5_best.pt
+weights_sha256: 12baf5a90657e36879d2334c4458784696d09115cf16d4b760917ce71a51408d   # checked every load
+conf_min: 0.01        # raw detections cached once per sequence, all frames
+iou_nms: 0.7          # ultralytics default (training args)
+max_det: 300
+imgsz: 640
+cache_splits: [val]   # only validation detections before final evaluation
+cache_dir: cache/detections

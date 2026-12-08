@@ -1,0 +1,1 @@
+{"time": "2026-11-15T08:04:28", "platform": "colab", "python": "3.13.16", "ultralytics": "8.4.194", "torch": "2.14.1+cu130", "cuda": "13.0", "gpu": "NVIDIA A100-SXM4-40GB", "cpu": 12, "ram_gb": 89.6, "action": "start"}
