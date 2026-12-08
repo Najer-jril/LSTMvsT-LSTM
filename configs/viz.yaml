@@ -21,13 +21,13 @@ dark:
 # Fixed entity colors (never by rank). Slots 1-4 of the reference categorical order.
 models:
   order: [lstm, tlstm, cv, kf]
-  names: {lstm: LSTM, tlstm: T-LSTM, cv: CV sadar celah, kf: KF sadar celah, interp: Interpolasi linear (acuan)}
+  names: {lstm: LSTM, tlstm: T-LSTM, cv: CV sadar gap, kf: KF sadar gap, interp: Interpolasi linear (acuan)}
   short: {lstm: LSTM, tlstm: T-LSTM, cv: CV, kf: KF}
   light: {lstm: "#257de0", tlstm: "#f47230", cv: "#00b894", kf: "#f2a600"}
   dark: {lstm: "#338ced", tlstm: "#e76624", cv: "#00a888", kf: "#d28e05"}
 handlers:
   order: [model, fallback_H, fallback_F]
-  names: {model: Ditangani model, fallback_H: Cadangan KF (umur < H), fallback_F: Cadangan KF (k+1 > F)}
+  names: {model: Model, fallback_H: fallback_H (umur < H), fallback_F: fallback_F (k+1 > F)}
   light: {model: "#6a4ce2", fallback_H: "#ee7fac", fallback_F: "#008a17"}
   dark: {model: "#9887ef", fallback_H: "#e24d8b", fallback_F: "#0aac23"}
 # Sequential (heatmap): blue ramp, light -> dark = low -> high error.
@@ -35,7 +35,7 @@ sequential: ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "
 # RM2 tracker configurations (default ByteTrack = violet; others reuse the model colors). Validated.
 configs:
   order: [default, kf, cv, lstm, tlstm]
-  names: {default: ByteTrack bawaan, kf: KF sadar celah, cv: CV sadar celah, lstm: LSTM, tlstm: T-LSTM}
+  names: {default: ByteTrack bawaan, kf: KF sadar gap, cv: CV sadar gap, lstm: LSTM, tlstm: T-LSTM}
   light: {default: "#6a4ce2", kf: "#f2a600", cv: "#00b894", lstm: "#257de0", tlstm: "#f47230"}
   dark: {default: "#9887ef", kf: "#d28e05", cv: "#00a888", lstm: "#338ced", tlstm: "#e76624"}
 # Count origin (stack order), validated set (same hues as the handler palette).

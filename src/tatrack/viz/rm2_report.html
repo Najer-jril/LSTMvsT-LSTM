@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hasil RM2 — Validasi, hasil awal</title>
+<title>Hasil RM2, validasi (hasil awal)</title>
 <style>
 .viz-root{color-scheme:light;--surface:#fff;--page:#f9f9f9;--text:#191919;--text2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.1);--ref:#666}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}}
-:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}
 *{box-sizing:border-box}
 body{margin:0}
 .viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text);min-height:100vh;padding:24px;line-height:1.45}
@@ -49,25 +47,58 @@ th:first-child,td:first-child{text-align:left}
 .gal figcaption b{color:var(--text)}
 .empty{padding:24px;text-align:center;color:var(--text2);font-size:14px;border:1px dashed var(--border);border-radius:8px}
 .panels{display:grid;gap:12px}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 32px;margin:20px 0 12px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:0 0 8px}
+.verdict{font-size:30px;font-weight:750;line-height:1.2;margin:0;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--text);margin:10px 0 20px;max-width:820px}
+.take{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px;max-width:900px}
+.take li{font-size:15px;padding-left:20px;position:relative}
+.take li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 24px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--page)}
+.tile .q{font-size:13px;color:var(--text2);margin-bottom:4px}
+.tile .a{font-size:22px;font-weight:750}
+.tile .v{font-size:14px;margin-top:2px}
+.tile .d{font-size:13px;color:var(--text2);margin-top:6px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:28px}
+.duo h3{font-size:15px;margin:0 0 2px}
+.duo .desc{color:var(--text2);font-size:13px;margin:0 0 10px}
+details.gloss{margin:0 0 8px;font-size:13px}
+details.gloss ul{margin:6px 0 0;padding-left:18px}
+details.gloss li{margin:2px 0}
+.sect{font-size:20px;margin:36px 0 2px}
+.kunci{margin:0 0 10px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--page);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.kunci b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--text2)}
+.pts{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--text2)}
+.pts li{margin:2px 0}
+h2.sec{font-size:19px;margin:32px 0 2px}
+.inp{font-size:13px;color:var(--text2);margin:0 0 8px}
+.condbar{display:flex;gap:10px;align-items:center;margin:24px 0 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);position:sticky;top:0;z-index:5;font-size:14px;font-weight:600}
+.condbar select{font:inherit;font-weight:400;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 </style>
 </head>
 <body>
 <div class="viz-root">
 <div class="wrap">
 <header>
-  <h1>Hasil RM2: identitas kendaraan dan penghitungan <span class="badge" id="label"></span></h1>
-  <p class="sub">ByteTrack + 5 model gerak pada deteksi YOLO26n tersimpan, 10 sekuens validasi, tanpa kehilangan (L = 0) + 9 kondisi × 5 seed. IDF1/IDSW/Frag: TrackEval, IoU 0,5, hanya frame yang diterima.</p>
-  <p class="sub"><b>Utama (proposal):</b> posisi isian ikut dihitung (§3.3.6, §3.5.2). <b>Sensitivitas: hitungan tertunda</b> (usulan audit TD-005): hitungan yang dipicu posisi isian pada track yang tidak pernah tersambung kembali dibuang. Varian sensitivitas tidak masuk uji statistik.</p>
+  <h1>Hasil RM2: ID dan hitungan <span class="badge" id="label"></span></h1>
 </header>
-<div class="filters">
-  <label>Kondisi (grafik 2–3) <select id="f-cond"></select></label>
-  <span id="f-cfg" style="display:flex;gap:12px;flex-wrap:wrap"></span>
-</div>
-<section class="card"><h2>1. Papan skor per kondisi</h2><p class="desc">Panel ΔC utama dan tertunda memakai skala yang sama. Nilai per sekuens dirata-rata atas seed; IDF1 = rata-rata 10 sekuens; IDSW, Frag, ΔC = jumlah atas 10 sekuens. ΔC = Ĉ − C (C = jumlah kendaraan GT yang melintasi garis hitung, total <span id="ctot"></span>).</p><div class="legend" id="l1"></div><div id="c1"></div></section>
-<section class="card"><h2>2. ΔC bertanda: kurang hitung vs lebih hitung</h2><p class="desc">Kiri: utama (proposal). Kanan: sensitivitas, hitungan tertunda. Biru = kurang hitung, merah = lebih hitung.</p><div id="c2"></div></section>
-<section class="card"><h2>3. Asal hitungan</h2><p class="desc">Panjang batang = Ĉ utama. Tanpa segmen "isian (tidak tersambung)" = Ĉ hitungan tertunda. Garis vertikal = C (GT).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
-<section class="card"><h2>4. Siapa yang memprediksi posisi</h2><p class="desc">Proporsi prediksi posisi di tracker (satu prediksi = satu track pada satu frame yang diterima, termasuk track lost) yang dibuat model, cadangan KF karena umur track &lt; H (fallback_H), atau cadangan KF karena langkah sejak observasi terakhir &gt; F (fallback_F). Hanya konfigurasi dengan model gerak. Kondisi mengikuti pilihan di atas.</p><div class="legend" id="l4"></div><div id="c4"></div></section>
-<section class="card"><h2>5. IDSW menurut panjang celah k</h2><div class="empty">Menyusul.</div></section>
+
+<h2 class="sec">3. RM2: ID dan hitungan</h2>
+<p class="inp">Input: deteksi YOLO26n.</p>
+<section class="card"><h2>Data RM2</h2>
+<ul class="pts" style="margin:0"><li id="seqs"></li><li>Deteksi YOLO26n tersimpan, sama untuk semua konfigurasi.</li><li>10 kondisi: L=0 + 3 pola × 3 tingkat.</li><li>Acak dan GE: 5 seed, dirata-rata.</li><li>Nilai = jumlah atas 10 sekuens (IDF1: rata-rata).</li><li id="ctot"></li></ul>
+</section>
+<div class="filters"><span id="f-cfg" style="display:flex;gap:12px;flex-wrap:wrap"></span></div>
+<section class="card"><h2>3.1 IDSW vs tingkat kehilangan frame</h2><div class="kunci"><b>Hint</b><span>↓ lebih baik</span><span>per tingkat: rata-rata 3 pola</span></div><div id="c0"></div></section>
+<section class="card"><h2>3.2 Papan skor per kondisi: IDF1, IDSW, Frag, ΔC</h2><div class="kunci"><b>Hint</b><span>IDF1 ↑ lebih baik</span><span>IDSW, Frag ↓ lebih baik</span><span>ΔC: 0 = hitungan tepat</span></div><div class="legend" id="l1"></div><div id="c1"></div></section>
+<div class="condbar"><label>Kondisi untuk grafik 3–5 <select id="f-cond"></select></label></div>
+<section class="card"><h2>3.3 ΔC: utama vs hitungan tertunda</h2><div class="kunci"><b>Hint</b><span>kiri = kurang hitung</span><span>kanan = lebih hitung</span><span>tertunda: isian tidak tersambung dibuang</span></div><div id="c2"></div></section>
+<section class="card"><h2>3.4 Asal hitungan</h2><div class="kunci"><b>Hint</b><span>garis putus = C (ground truth)</span><span>hijau = isian tidak tersambung</span></div><div class="legend" id="l3"></div><div id="c3"></div></section>
+<section class="card"><h2>3.5 Siapa memprediksi posisi</h2><div class="kunci"><b>Hint</b><span>ungu = model</span><span>merah muda = fallback_H (umur &lt; H)</span><span>hijau = fallback_F (&gt; F langkah)</span></div><div class="legend" id="l4"></div><div id="c4"></div></section>
+
+<h2 class="sec">Ringkasan</h2>
+<section class="card"><ul class="pts" id="ring" style="font-size:14px;color:var(--text);margin:0"></ul></section>
 </div>
 <div class="tip" id="tip"></div>
 </div>
@@ -78,7 +109,7 @@ const PNAME = {uniform:"Seragam", random:"Acak", ge:"Berkelompok (GE)", all:"Sem
 const LNAME = {light:"Ringan", medium:"Sedang", heavy:"Berat", all:"Semua"};
 const GNAME = {linear:"Linear", turn:"Belok"};
 
-const dark = () => getComputedStyle(document.querySelector(".viz-root")).colorScheme === "dark";
+const dark = () => false;
 const mcol = m => (dark() ? D.viz.models.dark : D.viz.models.light)[m];
 const hcol = h => (dark() ? D.viz.handlers.dark : D.viz.handlers.light)[h];
 const mname = m => D.viz.models.names[m] || m;
@@ -168,7 +199,8 @@ const st = {cfgs:new Set(D.viz.configs.order),
 const cfgs = () => D.viz.configs.order.filter(c => st.cfgs.has(c) && D.configs_present.includes(c));
 const row = (c, [p, l]) => D.rows.find(r => r.config === c && r.pattern === p && r.level === l);
 document.getElementById("label").textContent = D.label;
-{ const r0 = D.rows.find(r => r.pattern === "none"); document.getElementById("ctot").textContent = r0 ? r0.C : "–"; }
+{ const r0 = D.rows.find(r => r.pattern === "none"); document.getElementById("ctot").textContent = `C = ${r0 ? r0.C : "–"} kendaraan melintasi garis hitung.`;
+  document.getElementById("seqs").textContent = `${(D.seqs || []).length} sekuens val: ${(D.seqs || []).join(", ")}.`; }
 
 function initF() {
   const fc = document.getElementById("f-cond");
@@ -212,10 +244,10 @@ function c1() {
   const c = document.getElementById("c1"); c.replaceChildren(); const cs = cfgs();
   legend("l1", cs.map(k => [ccol(k), CN(k)]), "dot");
   const panels = [["IDF1 (lebih tinggi lebih baik)", "IDF1", 3], ["IDSW (lebih rendah lebih baik)", "IDSW", 0],
-    ["Frag", "Frag", 0], ["ΔC utama (proposal)", "dC", 0], ["ΔC sensitivitas: hitungan tertunda", "dC_deferred", 0]];
+    ["Frag (lebih rendah lebih baik)", "Frag", 0], ["ΔC utama (0 = tepat)", "dC", 0]];
   const W = 1080, ph = 150, H = panels.length * (ph + 40) + 30, svg = svgBox(c, W, H);
   panels.forEach(([t, k, d], i) => dotPanel(svg, i * (ph + 40), t, k, d, cs, W, ph,
-    k.startsWith("dC") ? ["dC", "dC_deferred"] : null));   // both ΔC panels share one scale
+    null));
   const bw = (W - 72) / D.conds.length;
   D.conds.forEach((cd, i) => txt(svg, 56 + (i + 0.5) * bw, H - 8, condShort(cd), {"text-anchor":"middle"}));
   const rows = [];
@@ -241,6 +273,8 @@ function c2() {
       txt(svg, v < 0 ? x0 - 4 : x0 + w + 4, yy + bar / 2 + 4, (v > 0 ? "+" : "") + v.toFixed(1), {class:"val", "text-anchor": v < 0 ? "end" : "start"});
     });
   });
+  table(c, ["Konfigurasi", "ΔC utama", "ΔC tertunda", "E% utama", "E% tertunda"],
+    cs.map(k => row(k, cd)).filter(Boolean).map(r => [CN(r.config), r.dC.toFixed(1), r.dC_deferred.toFixed(1), r.E_pct.toFixed(1), r.E_pct_deferred.toFixed(1)]));
 }
 function c3() {
   const c = document.getElementById("c3"); c.replaceChildren(); const cs = cfgs(), cd = D.conds[st.cond], O = D.viz.origin;
@@ -295,10 +329,61 @@ function c4() {
 }
 function render() {
   document.querySelectorAll("#f-cfg .keydot").forEach(k => k.style.background = ccol(k.dataset.cfg));
-  c1(); c2(); c3(); c4();
+  c0(); c1(); c2(); c3(); c4();
 }
-initF(); render();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+// ---- ringkasan helpers ---------------------------------------------------------------------
+const idn = (v, d=1) => v == null ? "–" : v.toLocaleString("id-ID", {minimumFractionDigits:d, maximumFractionDigits:d});
+function miniLine(c, xs, series, ytitle, dec=1) {
+  const W = 1080, H = 300, m = {l:52, r:190, t:14, b:40};
+  const all = series.flatMap(s => s.values).filter(v => v != null); if (!all.length) return empty(c, "Tidak ada data.");
+  const svg = svgBox(c, W, H); svg.style.width = "100%";
+  const tk = niceTicks(0, Math.max(...all), 4), y = scale(0, tk[tk.length - 1], H - m.b, m.t), x = scale(0, xs.length - 1, m.l + 10, W - m.r - 10);
+  yAxis(svg, y, tk, m.l, W - m.r);
+  xs.forEach((v, i) => txt(svg, x(i), H - m.b + 18, v, {"text-anchor":"middle", class:"val"}));
+  txt(svg, 0, H - 2, ytitle);
+  const ends = [];
+  for (const s of series) {
+    let d = ""; s.values.forEach((v, i) => { if (v != null) d += (d ? "L" : "M") + x(i) + "," + y(v); });
+    el("path", {d, fill:"none", stroke:s.color, "stroke-width":s.bold ? 3.5 : 2, opacity:s.bold ? 1 : .55, "stroke-linejoin":"round", "stroke-linecap":"round"}, svg);
+    s.values.forEach((v, i) => { if (v == null) return;
+      const p = el("circle", {cx:x(i), cy:y(v), r:s.bold ? 5 : 4, fill:s.color, stroke:"var(--surface)", "stroke-width":2, opacity:s.bold ? 1 : .7}, svg);
+      hoverable(p, `${s.name} · ${xs[i]}`, () => [[s.color, ytitle, idn(v, dec), true]]); });
+    const li = s.values.length - 1; if (s.values[li] != null) ends.push({y:y(s.values[li]) + 4, s});
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
+  for (const e of ends) {
+    el("rect", {x:W - m.r + 4, y:e.y - 6, width:10, height:4, rx:2, fill:e.s.color}, svg);
+    txt(svg, W - m.r + 18, e.y, `${e.s.name} ${idn(e.s.values[e.s.values.length - 1], dec)}`, {class:"val", style:`font-size:12px;font-weight:${e.s.bold ? 700 : 400}`});
+  }
+}
+
+function c0() {
+  const c = document.getElementById("c0"); c.replaceChildren(); const cs = cfgs();
+  const lossy = D.rows.filter(r => r.pattern !== "none");
+  const val = (k, l) => l === "none" ? ((row(k, ["none", "none"]) || {}).IDSW ?? null) : mean(lossy.filter(r => r.config === k && r.level === l).map(r => r.IDSW));
+  const lv = ["none", ...D.levels_order], xs = ["L = 0", ...D.levels_order.map(l => LNAME[l])];
+  const series = cs.map(k => ({name:CN(k), color:ccol(k), values:lv.map(l => val(k, l))}));
+  miniLine(c, xs, series, "IDSW", 0);
+  table(c, ["Konfigurasi", ...xs], series.map(s => [s.name, ...s.values.map(v => v == null ? "–" : v.toFixed(1))]));
+}
+function ringkasan() {
+  const lossy = D.rows.filter(r => r.pattern !== "none"), P = [];
+  const avg = (k, m) => mean(lossy.filter(r => r.config === k).map(r => r[m]));
+  const mot = ["kf", "cv", "lstm", "tlstm"].filter(k => D.configs_present.includes(k)).map(k => avg(k, "IDSW"));
+  const b = avg("default", "IDSW");
+  if (b != null && mot.length) P.push(`IDSW: bawaan ${idn(b, 0)} vs model gerak ${idn(Math.min(...mot), 0)}–${idn(Math.max(...mot), 0)} (rata-rata 9 kondisi).`);
+  const l = avg("lstm", "IDF1"), t = avg("tlstm", "IDF1");
+  if (l != null && t != null) P.push(Math.abs(l - t) < 0.0005 ? `LSTM dan T-LSTM: IDF1 setara (${idn(l, 3)}).` : `IDF1: LSTM ${idn(l, 3)} vs T-LSTM ${idn(t, 3)}.`);
+  const cd = D.conds[st.cond], rs = D.configs_present.map(k => row(k, cd)).filter(Boolean).sort((x, y) => Math.abs(y.dC) - Math.abs(x.dC));
+  if (rs.length) { const r = rs[0], set = r.config === "cv" && D.selected.cv ? ` w=${D.selected.cv.w}` : "";
+    P.push(`${D.viz.models.short[r.config] || CN(r.config)}${set}: ${r.dC > 0 ? "lebih" : "kurang"} hitung ${r.dC > 0 ? "+" : ""}${idn(r.dC, 0)} (${condName(cd)}).`);
+    P.push(`Hitungan tertunda: ΔC ${D.viz.models.short[r.config] || CN(r.config)} ${r.dC_deferred > 0 ? "+" : ""}${idn(r.dC_deferred, 0)} (${condName(cd)}).`); }
+  const ul = document.getElementById("ring"); for (const x of P.slice(0, 4)) { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); }
+}
+D.levels_order = ["light", "medium", "heavy"].filter(l => D.rows.some(r => r.level === l));
+initF(); render(); ringkasan();
 </script>
 </body>
 </html>

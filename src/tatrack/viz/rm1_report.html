@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hasil RM1 — Validasi, hasil awal</title>
+<title>Hasil RM1, validasi (hasil awal)</title>
 <style>
 .viz-root{color-scheme:light;--surface:#fff;--page:#f9f9f9;--text:#191919;--text2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.1);--ref:#666}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}}
-:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}
 *{box-sizing:border-box}
 body{margin:0}
 .viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text);min-height:100vh;padding:24px;line-height:1.45}
@@ -49,29 +47,103 @@ th:first-child,td:first-child{text-align:left}
 .gal figcaption b{color:var(--text)}
 .empty{padding:24px;text-align:center;color:var(--text2);font-size:14px;border:1px dashed var(--border);border-radius:8px}
 .panels{display:grid;gap:12px}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 32px;margin:20px 0 12px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:0 0 8px}
+.verdict{font-size:30px;font-weight:750;line-height:1.2;margin:0;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--text);margin:10px 0 20px;max-width:820px}
+.take{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px;max-width:900px}
+.take li{font-size:15px;padding-left:20px;position:relative}
+.take li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 24px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--page)}
+.tile .q{font-size:13px;color:var(--text2);margin-bottom:4px}
+.tile .a{font-size:22px;font-weight:750}
+.tile .v{font-size:14px;margin-top:2px}
+.tile .d{font-size:13px;color:var(--text2);margin-top:6px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:28px}
+.duo h3{font-size:15px;margin:0 0 2px}
+.duo .desc{color:var(--text2);font-size:13px;margin:0 0 10px}
+details.gloss{margin:0 0 8px;font-size:13px}
+details.gloss ul{margin:6px 0 0;padding-left:18px}
+details.gloss li{margin:2px 0}
+.sect{font-size:20px;margin:36px 0 2px}
+.kunci{margin:0 0 10px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--page);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.kunci b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--text2)}
+.pts{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--text2)}
+.pts li{margin:2px 0}
+.spec{font-size:13px}
+.spec th{font-weight:600;color:var(--text2)}
+.spec td,.spec th{text-align:right}
+.spec td:first-child,.spec th:first-child{text-align:left}
+.spec.l td,.spec.l th{text-align:left}
+h2.sec{font-size:19px;margin:32px 0 2px}
+.inp{font-size:13px;color:var(--text2);margin:0 0 8px}
+details.opt{margin:16px 0}
+details.opt > summary{font-size:15px;font-weight:600;color:var(--text)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
 </style>
 </head>
 <body>
 <div class="viz-root">
 <div class="wrap">
 <header>
-  <h1>Hasil RM1: akurasi pengisian posisi selama frame hilang <span class="badge" id="label"></span></h1>
-  <p class="sub">10 sekuens validasi × 9 kondisi kehilangan frame × 5 seed. ADE<sub>n</sub> = galat rata-rata di langkah 1..k dibagi tinggi kotak GT (lebih kecil lebih baik). Data uji tidak dipakai.</p>
+  <h1>Hasil RM1: akurasi pengisian gap <span class="badge" id="label"></span></h1>
 </header>
+
+<h2 class="sec">0. Data</h2>
+<div class="grid2">
+<section class="card"><h2>Panjang track per split</h2>
+<table class="spec"><tr><th></th><th>train</th><th>val</th><th>test</th></tr>
+<tr><td>Sekuens</td><td>50</td><td>10</td><td>40</td></tr>
+<tr><td>Track</td><td>5387</td><td>565</td><td>2337</td></tr>
+<tr><td>Mean (frame)</td><td>98,7</td><td>117,5</td><td>289,2</td></tr>
+<tr><td>Median (frame)</td><td>71</td><td>96</td><td>166</td></tr>
+<tr><td>Min / Maks</td><td>1 / 2635</td><td>1 / 971</td><td>1 / 2030</td></tr>
+<tr><td>Track &lt; 75 frame</td><td>51,8%</td><td>39,1%</td><td>11,1%</td></tr>
+<tr><td>Track &lt; 150 frame</td><td>88,1%</td><td>81,9%</td><td>43,6%</td></tr>
+</table>
+<ul class="pts"><li>Kolom test: deskriptif saja, tidak dipakai menyetel.</li><li>Track train pendek → motivasi variasi H dan F.</li></ul>
+</section>
+<section class="card"><h2>Skenario kehilangan frame (Tabel 3.7)</h2>
+<table class="spec"><tr><th>Pola</th><th>Ringan</th><th>Sedang</th><th>Berat</th></tr>
+<tr><td>Seragam</td><td>10 fps</td><td>8 fps</td><td>6 fps</td></tr>
+<tr><td>Acak (L)</td><td>0,05</td><td>0,10</td><td>0,20</td></tr>
+<tr><td>GE (L, b̄)</td><td>0,05; 2</td><td>0,10; 5</td><td>0,20; 10</td></tr>
+</table>
+<ul class="pts"><li>Video asli 25 fps; Seragam = fps yang diterima.</li><li>L = proporsi frame hilang; b̄ = rata-rata panjang burst.</li><li>Ringan = nilai cadangan (belum ada studi pilot).</li></ul>
+</section>
+</div>
+
+<h2 class="sec">1. Model</h2>
+<section class="card"><h2>Model pengisi gap</h2>
+<table class="spec l"><tr><th>Model</th><th>Cara isi gap</th><th>Setelan terpilih</th></tr><tbody id="mtab"></tbody></table>
+</section>
+<section class="card"><h2>T-LSTM: g = 1/(kt+1) vs g = 1/log(e+kt) (Tabel 3.8)</h2>
+<ul class="pts" style="margin:0 0 8px"><li>g(kt) menskalakan memori jangka pendek cell state (pers. 3.3).</li><li>inv = 1/(kt+1): peluruhan hiperbolik, turun cepat.</li><li>log = 1/log(e+kt): peluruhan logaritmik, turun lambat.</li></ul>
+<table class="spec" id="gtab"></table>
+<ul class="pts" id="gstatus"></ul>
+</section>
+
+<h2 class="sec">2. RM1: akurasi pengisian gap</h2>
+<p class="inp">Input: trajektori ground truth + mask frame hilang.</p>
 <div class="filters" id="filters">
   <label>Pola <select id="f-pattern"></select></label>
   <label>Tingkat <select id="f-level"></select></label>
   <span id="f-models" style="display:flex;gap:12px;flex-wrap:wrap"></span>
 </div>
-<section class="card"><h2>Model terpilih (seleksi di validasi)</h2><p class="desc">Kriteria: ADE<sub>n</sub>, median per sekuens → rata-rata 5 seed → rata-rata 10 sekuens × 9 kondisi. Kumpulan celah sama untuk semua model: umur track ≥ 75 frame dan k+1 ≤ 75.</p><div class="sel" id="selected"></div><p class="note" id="notes"></p></section>
-<section class="card"><h2>0. Kurva pelatihan (Fase D)</h2><p class="desc">ADE validasi (px, rata-rata atas F langkah, mask validasi tetap) per epoch. Satu panel per keluarga × F; garis = H (terang → gelap: 25 → 75); titik = epoch terbaik (best.pt). Pelatihan berhenti 10 epoch sesudah epoch terbaik (early stopping) atau di epoch 100. Skala y tiap F berbeda karena ADE dirata-rata atas F langkah.</p><div class="legend" id="l0"></div><div id="c0"></div></section>
-<section class="card"><h2>1. Peta panas H × F: ADE<sub>n</sub> LSTM dan T-LSTM</h2><p class="desc">Setiap sel = satu run. Sel bercincin = terbaik di panel itu. Mengikuti filter pola dan tingkat.</p><div id="c1"></div></section>
-<section class="card"><h2>2. Papan skor per pola × tingkat</h2><p class="desc">Titik = rata-rata 10 sekuens; garis vertikal = rentang antarkuartil antar-sekuens; garis putus-putus = interpolasi linear (acuan offline, memakai posisi sesudah celah).</p><div class="legend" id="l2"></div><div id="c2"></div></section>
-<section class="card"><h2>3. Galat menurut panjang celah k</h2><p class="desc">ADE<sub>n</sub> per bin panjang celah. Angka di bawah sumbu = jumlah celah per bin (semua seed).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
-<section class="card"><h2>4. Galat per langkah prediksi</h2><p class="desc">Galat ternormalisasi di langkah s sesudah observasi terakhir, dirata-rata atas semua celah yang mencapai langkah s. Hanya langkah yang dicapai oleh cukup banyak celah (<span id="minstep"></span>) yang ditampilkan.</p><div class="legend" id="l4"></div><div id="c4"></div></section>
-<section class="card"><h2>5. Contoh trajektori di atas citra asli</h2><p class="desc">Garis putih utuh = GT; titik abu-abu = frame hilang; garis putus-putus berwarna = prediksi tiap model. Kondisi: <span id="galcond"></span>.</p><div class="legend" id="l5"></div><div class="gal" id="c5"></div></section>
-<section class="card"><h2>6. Siapa yang menangani celah</h2><p class="desc">Proporsi celah (k+1 ≤ 75, semua umur) yang ditangani model, cadangan KF karena umur track &lt; H, atau cadangan KF karena k+1 &gt; F. Per run, as-deployed.</p><div class="legend" id="l6"></div><div id="c6"></div></section>
-<section class="card"><h2>7. Segmen linear vs titik belok</h2><p class="desc">GT UA-DETRAC kemungkinan diinterpolasi linear. Celah "linear" = semua percepatan GT di sepanjang celah nol (toleransi 0,05 px); "belok" = selain itu.</p><div class="legend" id="l7"></div><div id="c7"></div></section>
+<section class="card"><h2>2.1 Heatmap H × F: ADE<sub>n</sub> LSTM dan T-LSTM</h2><div class="kunci"><b>Hint</b><span>lebih terang = ADE_n lebih kecil</span><span>cincin = terpilih</span></div><div id="c1"></div></section>
+<section class="card"><h2>2.2 Papan skor ADE<sub>n</sub> per kondisi</h2><div class="kunci"><b>Hint</b><span>↓ lebih akurat</span><span>garis tegak = kuartil 1–3 antar-sekuens</span><span>garis putus = interpolasi linear (offline)</span></div><div class="legend" id="l2"></div><div id="c2"></div></section>
+<section class="card"><h2>2.3 ADE<sub>n</sub> vs panjang gap k</h2><div class="kunci"><b>Hint</b><span>↓ lebih akurat</span><span>n = jumlah gap per bin</span></div><div class="legend" id="l3"></div><div id="c3"></div></section>
+<section class="card"><h2>2.4 Gap linear vs gap belok</h2><div class="kunci"><b>Hint</b><span>ground truth sebagian diinterpolasi linear</span><span>gap belok = uji lebih adil</span><span>↓ lebih akurat</span></div><div class="legend" id="l7"></div><div id="c7"></div></section>
+
+<details class="opt"><summary>Tambahan: kurva pelatihan, error per langkah, galeri trajektori</summary>
+<section class="card"><h2>Kurva pelatihan</h2><div class="kunci"><b>Hint</b><span>titik = epoch terbaik (disimpan)</span><span>lebih gelap = H lebih besar</span><span>skala y beda per F</span></div><div class="legend" id="l0"></div><div id="c0"></div></section>
+<section class="card"><h2>Error per langkah prediksi</h2><div class="kunci"><b>Hint</b><span>langkah 1 = frame hilang pertama</span><span>↓ lebih akurat</span><span>hanya langkah dengan <span id="minstep"></span></span></div><div class="legend" id="l4"></div><div id="c4"></div></section>
+<section class="card"><h2>Galeri trajektori (<span id="galcond"></span>)</h2><div class="kunci"><b>Hint</b><span>garis putih = ground truth</span><span>titik abu-abu = frame hilang</span><span>garis putus = prediksi</span></div><div class="legend" id="l5"></div><div class="gal" id="c5"></div></section>
+</details>
+
+<h2 class="sec">Ringkasan</h2>
+<section class="card"><ul class="pts" id="ring" style="font-size:14px;color:var(--text)"></ul></section>
 </div>
 <div class="tip" id="tip"></div>
 </div>
@@ -82,7 +154,7 @@ const PNAME = {uniform:"Seragam", random:"Acak", ge:"Berkelompok (GE)", all:"Sem
 const LNAME = {light:"Ringan", medium:"Sedang", heavy:"Berat", all:"Semua"};
 const GNAME = {linear:"Linear", turn:"Belok"};
 const state = {pattern:"all", level:"all", models:new Set(D.viz.models.order)};
-const dark = () => getComputedStyle(document.querySelector(".viz-root")).colorScheme === "dark";
+const dark = () => false;
 const mcol = m => (dark() ? D.viz.models.dark : D.viz.models.light)[m];
 const hcol = h => (dark() ? D.viz.handlers.dark : D.viz.handlers.light)[h];
 const mname = m => D.viz.models.names[m] || m;
@@ -178,34 +250,6 @@ function initFilters() {
     fm.appendChild(lab);
   }
 }
-function renderSelected() {
-  const S = D.selected, c = document.getElementById("selected"); c.replaceChildren();
-  const items = [["CV sadar celah", S.cv ? `w = ${S.cv.w}` : "–", S.cv && S.cv.ade_n],
-    ["KF sadar celah", S.kf ? `q = ${S.kf.q_scale}` : "–", S.kf && S.kf.ade_n],
-    ["LSTM", S.lstm ? `H ${S.lstm.H} / F ${S.lstm.F}` : "belum ada", S.lstm && S.lstm.ade_n],
-    ["T-LSTM", S.tlstm ? `H ${S.tlstm.H} / F ${S.tlstm.F} / g ${S.tlstm.g}` : "belum ada", S.tlstm && S.tlstm.ade_n],
-    ["Interpolasi linear (acuan)", "offline", S.interp_reference && S.interp_reference.ade_n]];
-  for (const [n, v, a] of items) {
-    const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"), q = document.createElement("div");
-    b.textContent = n; s.textContent = v; q.className = "note"; q.textContent = `ADE_n ${fmt(a)}`; d.append(b, s, q); c.appendChild(d);
-  }
-  const notes = [...(S.notes || [])];
-  for (const k of ["lstm", "tlstm"]) {
-    const e = S[k]; if (!e || e.rel_diff == null) continue;
-    notes.push(`${k.toUpperCase()}: terbaik ${e.best_run} (${fmt(e.best_ade_n)}), H75/F75 ${e.reference_run} (${fmt(e.reference_ade_n)}), selisih relatif ${(100 * e.rel_diff).toFixed(2)}% → ` +
-      (e.tie_rule_applied ? "aturan seri (< 1%): dipilih H75/F75" : "dipilih run terbaik"));
-  }
-  document.getElementById("notes").textContent = notes.join(" · ");
-  if (S.coverage) {
-    const c = document.getElementById("selected").parentNode;
-    const rows = Object.entries(S.coverage).map(([H, v]) => [`H = ${H}`, v.gaps_pct == null ? "–" : v.gaps_pct.toFixed(1) + "%", v.crossings_pct == null ? "–" : v.crossings_pct.toFixed(1) + "%"]);
-    const p = document.createElement("p"); p.className = "note";
-    p.textContent = "Cakupan per H (tidak dipakai untuk seleksi): celah RM1 validasi (k+1 ≤ 75, semua umur) dan penyeberangan garis hitung GT validasi dengan umur track ≥ H.";
-    c.appendChild(p); table(c, ["H", "Celah dengan umur ≥ H", "Penyeberangan garis dengan umur ≥ H"], rows);
-    c.querySelector("details:last-of-type").open = true;
-  }
-}
-
 // ---- 0. training curves ----------------------------------------------------------------
 function c0() {
   const c = document.getElementById("c0"); c.replaceChildren();
@@ -259,7 +303,7 @@ function c1() {
     let best = null;
     Hs.forEach((H, i) => Fs.forEach((F, j) => {
       const run = `${kind}${g ? "_" + g : ""}_H${H}_F${F}`, x = v[run];
-      if (x != null && (best == null || x < best[0])) best = [x, i, j];
+      const sr = D.selected[kind]; if (sr && sr.run === run) best = [x, i, j];
     }));
     Hs.forEach((H, i) => {
       txt(svg, ox - 8, oy + i * cell + cell / 2 + 4, `H ${H}`, {"text-anchor":"end"});
@@ -357,7 +401,7 @@ function c3() {
   const series = ms.map(mo => ({name:mname(mo), color:mcol(mo), values:D.kbins.map(b => mean(rows.filter(r => r.model === mo && r.group === b).map(r => r.ade_n)))}));
   const ref = ms[0] || "kf";
   const counts = D.kbins.map(b => rows.filter(r => r.model === ref && r.group === b).reduce((s, r) => s + r.n, 0));
-  lineChart(c, D.kbins, series, {band:true, xlab:b => b, xtitle:"panjang celah k (frame)", counts});
+  lineChart(c, D.kbins, series, {band:true, xlab:b => b, xtitle:"panjang gap k (frame)", counts});
   table(c, ["Model", ...D.kbins], series.map(s => [s.name, ...s.values.map(v => fmt(v))]));
 }
 function c4() {
@@ -451,19 +495,48 @@ function c7() {
       hoverable(p, `${GNAME[g]} · ${mname(mo)}`, () => [[mcol(mo), "ADE_n", fmt(val)]]);
     });
     txt(svg, m.l + gi * gw + gw / 2, H - m.b + 18, GNAME[g], {"text-anchor":"middle", class:"val"});
-    txt(svg, m.l + gi * gw + gw / 2, H - m.b + 34, `n = ${n.toLocaleString("id-ID")} celah`, {"text-anchor":"middle"});
+    txt(svg, m.l + gi * gw + gw / 2, H - m.b + 34, `n = ${n.toLocaleString("id-ID")} gap`, {"text-anchor":"middle"});
   });
   el("line", {x1:m.l, x2:W - m.r, y1:H - m.b, y2:H - m.b, stroke:"var(--axis)"}, svg);
   table(c, ["Model", "Linear", "Belok"], ms.map(mo => [mname(mo), fmt(v["linear" + mo]), fmt(v["turn" + mo])]));
 }
 
-document.getElementById("minstep").textContent = `≥ ${D.min_step_gaps} celah`;
+
+// ---- model, g, ringkasan ---------------------------------------------------------------
+const idn = (v, d=3) => v == null ? "–" : v.toLocaleString("id-ID", {minimumFractionDigits:d, maximumFractionDigits:d});
+function renderModel() {
+  const S = D.selected, rows = [
+    ["cv", "kecepatan konstan dari w observasi terakhir", S.cv ? `w = ${S.cv.w}` : "–"],
+    ["kf", "Kalman filter, predict tiap frame termasuk gap", S.kf ? `q = ${S.kf.q_scale}` : "–"],
+    ["lstm", "jaringan rekuren: H frame riwayat → F langkah", S.lstm ? `H${S.lstm.H} / F${S.lstm.F}` : "belum ada"],
+    ["tlstm", "LSTM + peluruhan memori g(k) setelah gap", S.tlstm ? `H${S.tlstm.H} / F${S.tlstm.F}, g = ${S.tlstm.g}` : "belum ada"]];
+  const tb = document.getElementById("mtab");
+  for (const [m, how, set] of rows) { const tr = document.createElement("tr"); for (const v of [mname(m), how, set]) { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); } tb.appendChild(tr); }
+  const ks = [0, 1, 2, 5, 10], g = {inv:k => 1 / (k + 1), log:k => 1 / Math.log(Math.E + k)}, gt = document.getElementById("gtab");
+  gt.innerHTML = "<tr><th>kt</th>" + ks.map(k => `<th>${k}</th>`).join("") + "</tr>" +
+    ["inv", "log"].map(n => `<tr><td>g = ${n}</td>` + ks.map(k => `<td>${idn(g[n](k), 3)}</td>`).join("") + "</tr>").join("");
+  const nInv = new Set(D.heatmap.filter(r => r.g === "inv").map(r => r.run)).size, nLog = new Set(D.heatmap.filter(r => r.g === "log").map(r => r.run)).size;
+  if (nInv < nLog) { const li = document.createElement("li"); li.textContent = `Seleksi g baru atas g=log (inv ${nInv}/${nLog} run).`; document.getElementById("gstatus").appendChild(li); }
+}
+function renderRingkasan() {
+  const S = D.selected, P = [];
+  const sel = ["cv", "kf", "lstm", "tlstm"].filter(m => S[m] && S[m].ade_n != null);
+  P.push("ADE_n: " + sel.map(m => `${D.viz.models.short[m]} ${idn(S[m].ade_n)}`).join(" · ") + ".");
+  const byF = F => mean(D.heatmap.filter(r => r.F === F).map(r => r.ade_n));
+  const Fs = [...new Set(D.heatmap.map(r => r.F))].sort((a, b) => a - b);
+  if (Fs.length > 1) P.push(`ADE_n rata-rata semua run: F${Fs[0]} ${idn(byF(Fs[0]))} vs F${Fs[Fs.length - 1]} ${idn(byF(Fs[Fs.length - 1]))}.`);
+  if (S.interp_reference && S.interp_reference.ade_n != null) P.push(`Interpolasi linear (offline): ADE_n ${idn(S.interp_reference.ade_n)}.`);
+  const lin = m => mean(D.linear.filter(r => r.model === m && r.group === "linear").map(r => r.ade_n)), trn = m => mean(D.linear.filter(r => r.model === m && r.group === "turn").map(r => r.ade_n));
+  if (present("lstm") && present("cv")) P.push(`Gap belok: LSTM ${idn(trn("lstm"))} vs CV ${idn(trn("cv"))}.`);
+  const ul = document.getElementById("ring"); for (const t of P.slice(0, 4)) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+}
+renderModel(); renderRingkasan();
+document.getElementById("minstep").textContent = `≥ ${D.min_step_gaps} gap`;
 function render() {
   document.querySelectorAll("#f-models .key").forEach(k => k.style.background = mcol(k.dataset.model));
-  c0(); c1(); c2(); c3(); c4(); c5(); c6(); c7();
+  c0(); c1(); c2(); c3(); c4(); c5(); c7();
 }
-initFilters(); renderSelected(); render();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+initFilters(); render();
 </script>
 </body>
 </html>

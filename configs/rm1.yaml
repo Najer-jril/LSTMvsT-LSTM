@@ -13,7 +13,7 @@ k_bins: [[1, 2], [3, 9], [10, 25], [26, null]]
 neural_batch_size: 2048
 # Report (Phase E): per-gap pass for the selected models and the trajectory gallery.
 report:
-  label: "Validasi — hasil awal"
+  label: "Validasi (10 sekuens) · hasil awal"
   # Interval across sequences on the scoreboard: interquartile range of the 10 sequence values.
   interval_quantiles: [0.25, 0.75]
   min_step_gaps: 30            # per-step chart: show steps reached by at least 30 gaps

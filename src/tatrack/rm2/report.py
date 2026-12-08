@@ -49,12 +49,14 @@ def main(argv=None) -> None:
     ap.add_argument("--selected", default="configs/selected.yaml")
     args = ap.parse_args(argv)
     res = resolve(args.results)
-    agg = aggregate(pd.read_csv(res / "rm2_results.csv"))
+    raw = pd.read_csv(res / "rm2_results.csv")
+    agg = aggregate(raw)
     sim = load_config(args.sim)
     data = {"label": load_config(args.rm1)["report"]["label"], "viz": load_config(args.viz),
             "selected": load_config(args.selected),
             "conds": [["none", "none"]] + [[p, lv] for p in sim["patterns"] for lv in sim["levels"]],
             "configs_present": sorted(agg["config"].unique().tolist()),
+            "seqs": sorted(raw["seq"].unique().tolist()),
             "rows": json.loads(agg.to_json(orient="records"))}
     html = TEMPLATE.read_text(encoding="utf-8").replace(
         "/*__DATA__*/null", json.dumps(data).replace("</", "<\\/"))

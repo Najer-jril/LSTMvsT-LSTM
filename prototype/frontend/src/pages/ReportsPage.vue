@@ -6,7 +6,10 @@ import PageFrame from '../components/common/PageFrame.vue'
 
 // Laporan HTML interaktif RM1 (Fase E) dan RM2 (Fase F), disajikan apa adanya.
 const tab = ref('rm1')
-const tabs = [{ id: 'rm1', label: 'Hasil RM1 (akurasi pengisian celah)' }, { id: 'rm2', label: 'Hasil RM2 (identitas dan hitungan)' }]
+const tabs = [
+  { id: 'rm1', label: 'RM1: akurasi prediksi posisi', hint: 'Saat frame hilang, seberapa dekat prediksi posisi tiap model dengan ground truth. Angka lebih kecil = lebih bagus.' },
+  { id: 'rm2', label: 'RM2: ID dan hitungan kendaraan', hint: 'Apakah kendaraan tetap dikenali dengan ID yang sama dan dihitung dengan benar saat frame hilang.' },
+]
 </script>
 
 <template>
@@ -19,6 +22,7 @@ const tabs = [{ id: 'rm1', label: 'Hasil RM1 (akurasi pengisian celah)' }, { id:
           {{ t.label }}
         </button>
       </div>
+      <p class="mt-2 text-[13px] text-[#666]">{{ tabs.find(t => t.id === tab).hint }} Arahkan kursor ke grafik untuk melihat angka.</p>
       <iframe :key="tab" :src="reportUrl(tab)" class="mt-3 min-h-[1200px] w-full flex-1 rounded-[6px] border border-rule" :title="tab" />
     </main>
   </PageFrame>
