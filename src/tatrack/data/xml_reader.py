@@ -151,7 +151,7 @@ def frame_coverage(seq: Sequence, n_images: int, base: int) -> FrameCoverage:
     return FrameCoverage(n_images, first, last, outside, seq.empty_frames, missing)
 
 
-def _runs(frames: np.ndarray) -> list[list[int]]:
+def frame_runs(frames: np.ndarray) -> list[list[int]]:
     """Contiguous runs as [start, end] pairs."""
     if len(frames) == 0:
         return []

@@ -155,5 +155,10 @@ frame_coverage:
   outside_xml: clip
   # b) frames inside the XML without targets: kept.
   empty_in_xml: keep
-  # c) frames missing inside the XML range: reported only, policy not decided yet.
-  missing_mid: report
+  # c) frames missing inside the XML range:
+  #    RM1: no special rule; trajectories already break there, (c) is never a GT observation.
+  #    RM2: sequence split into contiguous annotated blocks at every (c) run; tracker reset
+  #    per block; one count line per sequence; C and C-hat summed over blocks; TrackEval
+  #    per sequence over the union of blocks. Mask still covers the whole sequence.
+  #    Same rule for the test split.
+  missing_mid: split_blocks

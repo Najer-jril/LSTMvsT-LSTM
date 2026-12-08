@@ -14,8 +14,9 @@ import numpy as np
 from tatrack import runinfo
 from tatrack.config import load_config, resolve
 from tatrack.data.countline import first_crossing_ages, select_line
+from tatrack.data.frames import annotated_blocks
 from tatrack.data.split import FINAL_TEST_FLAG, sequences, xml_path
-from tatrack.data.xml_reader import (Segment, _runs, frame_coverage, image_size, num_frames,
+from tatrack.data.xml_reader import (Segment, frame_runs, frame_coverage, image_size, num_frames,
                                      read_sequence)
 
 
@@ -76,9 +77,10 @@ def split_stats(cfg: dict, split: str, confirm_final_test: bool = False) -> dict
             "seq": seq_name, "weather": seq.weather,
             "coverage": {
                 "xml_range": [cov.xml_first, cov.xml_last],
-                "a_outside_xml": {"n": int(len(cov.outside_xml)), "runs": _runs(cov.outside_xml)},
-                "b_empty_in_xml": {"n": int(len(cov.empty_in_xml)), "runs": _runs(cov.empty_in_xml)},
-                "c_missing_mid": {"n": int(len(cov.missing_mid)), "runs": _runs(cov.missing_mid)},
+                "a_outside_xml": {"n": int(len(cov.outside_xml)), "runs": frame_runs(cov.outside_xml)},
+                "b_empty_in_xml": {"n": int(len(cov.empty_in_xml)), "runs": frame_runs(cov.empty_in_xml)},
+                "c_missing_mid": {"n": int(len(cov.missing_mid)), "runs": frame_runs(cov.missing_mid)},
+                "rm2_blocks": annotated_blocks(seq, cfg["frame_coverage"]),
             },
             "image_wh": [img_w, img_h],
             "n_frames_images": num_frames(images_dir, seq_name),
@@ -188,9 +190,10 @@ def coverage_markdown(stats: dict) -> str:
     lines = ["# Frame tanpa anotasi per sekuens", "",
              "a = di luar rentang XML (dipotong di semua tahap); "
              "b = ada di XML tanpa target (tetap dipakai); "
-             "c = hilang di tengah rentang XML (belum diputuskan).", "",
-             "| Split | Sekuens | Frame citra | Rentang XML | a | b | c | Rentang c |",
-             "|---|---|---|---|---|---|---|---|"]
+             "c = hilang di tengah rentang XML (RM1: bukan observasi GT; "
+             "RM2: sekuens dipecah jadi segmen beranotasi kontigu, tracker di-reset per segmen).", "",
+             "| Split | Sekuens | Frame citra | Rentang XML | a | b | c | Rentang c | Segmen RM2 |",
+             "|---|---|---|---|---|---|---|---|---|"]
     totals = {}
     for split, d in stats.items():
         t = totals.setdefault(split, [0, 0, 0, 0])
@@ -204,8 +207,9 @@ def coverage_markdown(stats: dict) -> str:
                 continue
             runs = ", ".join(f"{a}" if a == b else f"{a}–{b}" for a, b in c["c_missing_mid"]["runs"])
             lines.append(f"| {split} | {p['seq']} | {p['n_frames_images']} | "
-                         f"{c['xml_range'][0]}–{c['xml_range'][1]} | {n[0]} | {n[1]} | {n[2]} | {runs or '-'} |")
-    lines += ["", "Sekuens tanpa frame a/b/c tidak ditampilkan.", "",
+                         f"{c['xml_range'][0]}–{c['xml_range'][1]} | {n[0]} | {n[1]} | {n[2]} | {runs or '-'} | "
+                         f"{len(c['rm2_blocks'])} |")
+    lines += ["", "Sekuens tanpa frame a/b/c tidak ditampilkan (semuanya 1 segmen RM2).", "",
               "| Split | Frame citra | a | b | c |", "|---|---|---|---|---|"]
     for split, t in totals.items():
         lines.append(f"| {split} | {t[0]} | {t[1]} | {t[2]} | {t[3]} |")
