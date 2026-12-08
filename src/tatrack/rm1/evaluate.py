@@ -243,15 +243,16 @@ def find_runs(runs_dir: Path) -> list[Path]:
 
 
 def run_neural(data_cfg, sim_cfg, rm1_cfg, motion_cfg, runs_dir: Path, kf_q: float,
-               device: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+               device: str, skip: set[str] = frozenset()) -> tuple[pd.DataFrame, pd.DataFrame]:
     from tatrack.motion.neural import NeuralMotion
     S = rm1_cfg["common_gap_set"]["max_k_plus_1"]
     kbins = rm1_cfg["k_bins"]
     bs = rm1_cfg["neural_batch_size"]
     kf = BatchKF(motion_cfg["kf"]["bytetrack"])
-    models = {p.name: NeuralMotion.load(p / "best.pt", device) for p in find_runs(runs_dir)}
+    models = {p.name: NeuralMotion.load(p / "best.pt", device) for p in find_runs(runs_dir)
+              if p.name not in skip}
     if not models:
-        raise FileNotFoundError(f"No */best.pt under {runs_dir}")
+        return pd.DataFrame(), pd.DataFrame()
     rows, hrows, cache = [], [], {}
     for p, lv, seed, cseed, sd, gaps, gs, mask, rec in iterate(data_cfg, sim_cfg, rm1_cfg):
         ck = (p, lv, cseed, sd.name)
@@ -294,6 +295,8 @@ def main(argv=None) -> None:
     ap.add_argument("--rm1", default="configs/rm1.yaml")
     ap.add_argument("--motion", default="configs/motion.yaml")
     ap.add_argument("--selected", default="configs/selected.yaml")
+    ap.add_argument("--incremental", action="store_true",
+                    help="Neural stage: reuse rows of runs whose best.pt hash and KF q are unchanged")
     args = ap.parse_args(argv)
     dc, sc, rc, mc = (load_config(p) for p in (args.data, args.sim, args.rm1, args.motion))
     out = resolve(args.out)
@@ -309,11 +312,25 @@ def main(argv=None) -> None:
             ap.error("--runs is required for the neural stage")
         sel = load_config(args.selected)
         q = sel["kf"]["q_scale"]
-        df, hd = run_neural(dc, sc, rc, mc, Path(args.runs), q, args.device)
+        from tatrack.data.split import sha256_file
+        runs = {p.name: sha256_file(p / "best.pt") for p in find_runs(Path(args.runs))}
+        if not runs:
+            ap.error(f"No */best.pt under {args.runs}")
+        man_p = out / "run_neural" / "models.json"
+        old = json.loads(man_p.read_text()) if args.incremental and man_p.exists() else {}
+        same_q = old.get("_kf_q_scale") == q
+        skip = {n for n, h in runs.items() if same_q and old.get(n) == h} if args.incremental else set()
+        print(f"evaluating {len(runs) - len(skip)} runs, reusing {len(skip)}", flush=True)
+        df, hd = run_neural(dc, sc, rc, mc, Path(args.runs), q, args.device, skip)
+        if skip:
+            keep = lambda d: d[d["cand"].isin(skip)]
+            df = pd.concat([keep(pd.read_csv(out / "rm1_neural.csv")), df], ignore_index=True)
+            hd = pd.concat([keep(pd.read_csv(out / "rm1_handlers.csv")), hd], ignore_index=True)
         df.to_csv(out / "rm1_neural.csv", index=False)
         hd.to_csv(out / "rm1_handlers.csv", index=False)
         runinfo.save(out / "run_neural", cfgs + [args.selected])
         (out / "run_neural" / "fallback.json").write_text(json.dumps({"kf_q_scale": q}))
+        man_p.write_text(json.dumps({"_kf_q_scale": q, **runs}, indent=1))   # best.pt hash per evaluated run
         print(f"Wrote {out / 'rm1_neural.csv'} ({len(df)} rows)")
 
 

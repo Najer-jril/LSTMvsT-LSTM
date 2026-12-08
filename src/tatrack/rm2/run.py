@@ -128,7 +128,11 @@ def main(argv=None) -> None:
     out = resolve(args.out)
     out.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
-    df.to_csv(out / "rm2_results.csv", index=False)
+    prev = out / "rm2_results.csv"
+    if args.configs and prev.exists():          # keep rows of configurations not rerun
+        old = pd.read_csv(prev)
+        df = pd.concat([old[~old["config"].isin(configs)], df], ignore_index=True)
+    df.to_csv(prev, index=False)
     runinfo.save(out / "run_rm2", list(paths.values()))
     print(f"Wrote {out / 'rm2_results.csv'} ({len(df)} rows)")
 
