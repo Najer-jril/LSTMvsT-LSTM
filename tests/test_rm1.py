@@ -226,3 +226,34 @@ def test_report_builds(tmp_path):
     main(["--out", str(out)])
     html = out.read_text()
     assert "/*__DATA__*/null" not in html and "Validasi" in html
+
+
+def test_neural_stage_end_to_end(data_cfg, dataset_available, tmp_path):
+    """Tiny trained LSTM + T-LSTM -> neural stage -> selection on one condition."""
+    import copy
+    import pandas as pd
+    from tatrack.rm1.evaluate import run_neural
+    from tatrack.rm1.select import select
+    from tatrack.train.loop import train
+    mc = load_config("configs/motion.yaml")
+    mc["train"]["device"] = "cpu"
+    runs = tmp_path / "runs"
+    for kind, g in (("lstm", None), ("tlstm", "log")):
+        train(kind, g, 25, 25, runs / f"{kind}{'_' + g if g else ''}_H25_F25", resume=False,
+              data_cfg=data_cfg, motion_cfg=mc, config_paths=["configs/data.yaml"], max_epochs=1, limit=64)
+    sc = copy.deepcopy(load_config("configs/sim.yaml"))
+    sc["patterns"], sc["levels"], sc["seeds"] = ["ge"], {"heavy": sc["levels"]["heavy"]}, [0]
+    rc = load_config("configs/rm1.yaml")
+    df, hd = run_neural(data_cfg, sc, rc, mc, runs, 1024.0, "cpu")
+    assert set(df["cand"]) == {"lstm_H25_F25", "tlstm_log_H25_F25"}
+    assert (df["n"] == df["n_model"] + df["n_fallback_F"]).all()
+    assert (df["n_fallback_F"] > 0).any()               # GE heavy has gaps with k + 1 > 25
+    assert (hd[["model", "fallback_H", "fallback_F"]].sum(axis=1) > 0).all()
+    res = tmp_path / "res"
+    res.mkdir()
+    df.to_csv(res / "rm1_neural.csv", index=False)
+    key = {"pattern": "ge", "level": "heavy", "seq": "x", "seed": 0}
+    pd.DataFrame([{**key, "cand": c, "ade_n": 1.0} for c in ("cv_w2", "kf_q1024", "interp")]).to_csv(
+        res / "rm1_baselines.csv", index=False)
+    sel = select(res, {"metric": "ade_n", "split": "val"}, mc)
+    assert sel["lstm"]["run"] == "lstm_H25_F25" and sel["tlstm"]["g"] == "log"
