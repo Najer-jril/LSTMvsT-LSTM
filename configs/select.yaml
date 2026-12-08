@@ -17,3 +17,13 @@ tie_rule:
 #   gaps: share of RM1 validation gaps (k+1 <= 75, any age) whose track age at t_l is >= H
 #   crossings: share of GT counting-line crossings (validation) with track age >= H
 coverage_H: [25, 50, 75]
+# Prototype right panel (proposal §3.4.1), fixed before seeing RM2 results (researcher, 2026-12-08):
+# among the RM1-selected LSTM and T-LSTM, the one with the highest mean IDF1 over the 9 loss conditions
+# (validation, main variant, L = 0 excluded; mean per sequence over seeds, then over sequences, then over
+# conditions). If the IDF1 difference < tie_idf1, the one with the smaller total IDSW wins.
+prototype_panel:
+  candidates: [lstm, tlstm]
+  metric: IDF1
+  exclude_conditions: [[none, none]]
+  tie_idf1: 0.005
+  tie_break: IDSW
