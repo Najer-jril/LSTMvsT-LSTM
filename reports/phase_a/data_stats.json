@@ -1,0 +1,2259 @@
+{
+  "train": {
+    "n_sequences": 50,
+    "n_segments": 5387,
+    "n_boxes": 531882,
+    "pct_boxes_ignored_flag": 4.222929145938385,
+    "length": {
+      "mean": 98.73436049749397,
+      "percentiles": {
+        "10": 26.0,
+        "25": 51.0,
+        "50": 71.0,
+        "75": 106.0,
+        "90": 157.0
+      },
+      "pct_below": {
+        "75": 51.828475960646,
+        "150": 88.13811026545388
+      },
+      "hist": {
+        "[1,25)": 410,
+        "[25,50)": 896,
+        "[50,75)": 1486,
+        "[75,100)": 1011,
+        "[100,150)": 945,
+        "[150,200)": 304,
+        "[200,300)": 200,
+        "[300,500)": 70,
+        "[500,100000)": 65
+      }
+    },
+    "hf": {
+      "H25_F25": {
+        "pct_tracks_ge_HF": 75.7564507146835,
+        "n_windows": 61037
+      },
+      "H25_F50": {
+        "pct_tracks_ge_HF": 48.171524039354004,
+        "n_windows": 43521
+      },
+      "H25_F75": {
+        "pct_tracks_ge_HF": 29.40412103211435,
+        "n_windows": 32747
+      },
+      "H50_F25": {
+        "pct_tracks_ge_HF": 48.171524039354004,
+        "n_windows": 43521
+      },
+      "H50_F50": {
+        "pct_tracks_ge_HF": 29.40412103211435,
+        "n_windows": 32747
+      },
+      "H50_F75": {
+        "pct_tracks_ge_HF": 18.656023760905885,
+        "n_windows": 26084
+      },
+      "H75_F25": {
+        "pct_tracks_ge_HF": 29.40412103211435,
+        "n_windows": 32747
+      },
+      "H75_F50": {
+        "pct_tracks_ge_HF": 18.656023760905885,
+        "n_windows": 26084
+      },
+      "H75_F75": {
+        "pct_tracks_ge_HF": 11.86188973454613,
+        "n_windows": 21876
+      }
+    },
+    "count_line_age": {
+      "n_crossing_vehicles": 4196,
+      "pct_age_below": {
+        "25": 33.341277407054335,
+        "50": 63.82268827454719,
+        "75": 86.96377502383223
+      }
+    },
+    "zero_accel": {
+      "tol_px": 0.05,
+      "pct_steps": 80.86406723721073,
+      "median_run": 4.0
+    },
+    "per_sequence": [
+      {
+        "seq": "MVI_20011",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            664
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 664,
+        "n_frames_annotated": 664,
+        "n_vehicles": 53,
+        "n_segments": 53,
+        "median_len": 151.0,
+        "count_line_y": 167,
+        "count_line_vehicles": 43
+      },
+      {
+        "seq": "MVI_20032",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            437
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 437,
+        "n_frames_annotated": 437,
+        "n_vehicles": 9,
+        "n_segments": 9,
+        "median_len": 193.0,
+        "count_line_y": 235,
+        "count_line_vehicles": 6
+      },
+      {
+        "seq": "MVI_20033",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            784
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 784,
+        "n_frames_annotated": 784,
+        "n_vehicles": 25,
+        "n_segments": 25,
+        "median_len": 229.0,
+        "count_line_y": 270,
+        "count_line_vehicles": 21
+      },
+      {
+        "seq": "MVI_20034",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            800
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 800,
+        "n_frames_annotated": 800,
+        "n_vehicles": 47,
+        "n_segments": 47,
+        "median_len": 193.0,
+        "count_line_y": 187,
+        "count_line_vehicles": 36
+      },
+      {
+        "seq": "MVI_20035",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            800
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 800,
+        "n_frames_annotated": 800,
+        "n_vehicles": 65,
+        "n_segments": 65,
+        "median_len": 187.0,
+        "count_line_y": 235,
+        "count_line_vehicles": 57
+      },
+      {
+        "seq": "MVI_20051",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            906
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 906,
+        "n_frames_annotated": 906,
+        "n_vehicles": 51,
+        "n_segments": 51,
+        "median_len": 175.0,
+        "count_line_y": 203,
+        "count_line_vehicles": 39
+      },
+      {
+        "seq": "MVI_20052",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            694
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 694,
+        "n_frames_annotated": 694,
+        "n_vehicles": 43,
+        "n_segments": 43,
+        "median_len": 151.0,
+        "count_line_y": 175,
+        "count_line_vehicles": 36
+      },
+      {
+        "seq": "MVI_20061",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            800
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 800,
+        "n_frames_annotated": 800,
+        "n_vehicles": 48,
+        "n_segments": 48,
+        "median_len": 202.0,
+        "count_line_y": 182,
+        "count_line_vehicles": 28
+      },
+      {
+        "seq": "MVI_20063",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            800
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 800,
+        "n_frames_annotated": 800,
+        "n_vehicles": 29,
+        "n_segments": 29,
+        "median_len": 221.0,
+        "count_line_y": 172,
+        "count_line_vehicles": 16
+      },
+      {
+        "seq": "MVI_20064",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            800
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 800,
+        "n_frames_annotated": 800,
+        "n_vehicles": 50,
+        "n_segments": 50,
+        "median_len": 280.0,
+        "count_line_y": 167,
+        "count_line_vehicles": 34
+      },
+      {
+        "seq": "MVI_20065",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            1200
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1200,
+        "n_frames_annotated": 1200,
+        "n_vehicles": 77,
+        "n_segments": 77,
+        "median_len": 199.0,
+        "count_line_y": 164,
+        "count_line_vehicles": 53
+      },
+      {
+        "seq": "MVI_39761",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1660
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 337,
+            "runs": [
+              [
+                542,
+                610
+              ],
+              [
+                897,
+                1080
+              ],
+              [
+                1297,
+                1380
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1660,
+        "n_frames_annotated": 1323,
+        "n_vehicles": 34,
+        "n_segments": 34,
+        "median_len": 101.0,
+        "count_line_y": 163,
+        "count_line_vehicles": 33
+      },
+      {
+        "seq": "MVI_39771",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            570
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 570,
+        "n_frames_annotated": 570,
+        "n_vehicles": 27,
+        "n_segments": 27,
+        "median_len": 126.0,
+        "count_line_y": 171,
+        "count_line_vehicles": 20
+      },
+      {
+        "seq": "MVI_39811",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            786
+          ],
+          "a_outside_xml": {
+            "n": 284,
+            "runs": [
+              [
+                787,
+                1070
+              ]
+            ]
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 286,
+            "runs": [
+              [
+                207,
+                260
+              ],
+              [
+                342,
+                510
+              ],
+              [
+                597,
+                655
+              ],
+              [
+                717,
+                720
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1070,
+        "n_frames_annotated": 500,
+        "n_vehicles": 9,
+        "n_segments": 9,
+        "median_len": 66.0,
+        "count_line_y": 201,
+        "count_line_vehicles": 8
+      },
+      {
+        "seq": "MVI_39821",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            880
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 880,
+        "n_frames_annotated": 880,
+        "n_vehicles": 34,
+        "n_segments": 34,
+        "median_len": 128.5,
+        "count_line_y": 214,
+        "count_line_vehicles": 32
+      },
+      {
+        "seq": "MVI_39851",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1420
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 134,
+            "runs": [
+              [
+                162,
+                295
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1420,
+        "n_frames_annotated": 1286,
+        "n_vehicles": 37,
+        "n_segments": 37,
+        "median_len": 121.0,
+        "count_line_y": 174,
+        "count_line_vehicles": 31
+      },
+      {
+        "seq": "MVI_40131",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1645
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1645,
+        "n_frames_annotated": 1645,
+        "n_vehicles": 67,
+        "n_segments": 67,
+        "median_len": 171.0,
+        "count_line_y": 287,
+        "count_line_vehicles": 60
+      },
+      {
+        "seq": "MVI_40141",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1600
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1600,
+        "n_frames_annotated": 1600,
+        "n_vehicles": 33,
+        "n_segments": 33,
+        "median_len": 170.0,
+        "count_line_y": 304,
+        "count_line_vehicles": 28
+      },
+      {
+        "seq": "MVI_40161",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1490
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1490,
+        "n_frames_annotated": 1490,
+        "n_vehicles": 65,
+        "n_segments": 65,
+        "median_len": 91.0,
+        "count_line_y": 186,
+        "count_line_vehicles": 61
+      },
+      {
+        "seq": "MVI_40162",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1765
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 39,
+            "runs": [
+              [
+                322,
+                360
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1765,
+        "n_frames_annotated": 1726,
+        "n_vehicles": 89,
+        "n_segments": 89,
+        "median_len": 111.0,
+        "count_line_y": 209,
+        "count_line_vehicles": 88
+      },
+      {
+        "seq": "MVI_40171",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1150
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1150,
+        "n_frames_annotated": 1150,
+        "n_vehicles": 44,
+        "n_segments": 44,
+        "median_len": 71.0,
+        "count_line_y": 196,
+        "count_line_vehicles": 32
+      },
+      {
+        "seq": "MVI_40172",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            2635
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2635,
+        "n_frames_annotated": 2635,
+        "n_vehicles": 102,
+        "n_segments": 102,
+        "median_len": 41.0,
+        "count_line_y": 264,
+        "count_line_vehicles": 54
+      },
+      {
+        "seq": "MVI_40191",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            2495
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2495,
+        "n_frames_annotated": 2495,
+        "n_vehicles": 340,
+        "n_segments": 340,
+        "median_len": 121.0,
+        "count_line_y": 185,
+        "count_line_vehicles": 325
+      },
+      {
+        "seq": "MVI_40192",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            2195
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2195,
+        "n_frames_annotated": 2195,
+        "n_vehicles": 313,
+        "n_segments": 313,
+        "median_len": 91.0,
+        "count_line_y": 179,
+        "count_line_vehicles": 295
+      },
+      {
+        "seq": "MVI_40201",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            925
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 925,
+        "n_frames_annotated": 925,
+        "n_vehicles": 127,
+        "n_segments": 127,
+        "median_len": 91.0,
+        "count_line_y": 162,
+        "count_line_vehicles": 109
+      },
+      {
+        "seq": "MVI_40204",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1225
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1225,
+        "n_frames_annotated": 1225,
+        "n_vehicles": 179,
+        "n_segments": 179,
+        "median_len": 136.0,
+        "count_line_y": 165,
+        "count_line_vehicles": 146
+      },
+      {
+        "seq": "MVI_40211",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1950
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 27,
+            "runs": [
+              [
+                222,
+                235
+              ],
+              [
+                427,
+                430
+              ],
+              [
+                447,
+                455
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1950,
+        "n_frames_annotated": 1923,
+        "n_vehicles": 215,
+        "n_segments": 215,
+        "median_len": 31.0,
+        "count_line_y": 187,
+        "count_line_vehicles": 78
+      },
+      {
+        "seq": "MVI_40212",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1690
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1690,
+        "n_frames_annotated": 1690,
+        "n_vehicles": 214,
+        "n_segments": 214,
+        "median_len": 36.0,
+        "count_line_y": 190,
+        "count_line_vehicles": 106
+      },
+      {
+        "seq": "MVI_40213",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1790
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 8,
+            "runs": [
+              [
+                1167,
+                1170
+              ],
+              [
+                1287,
+                1290
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1790,
+        "n_frames_annotated": 1782,
+        "n_vehicles": 231,
+        "n_segments": 231,
+        "median_len": 36.0,
+        "count_line_y": 198,
+        "count_line_vehicles": 109
+      },
+      {
+        "seq": "MVI_40241",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            2320
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2320,
+        "n_frames_annotated": 2320,
+        "n_vehicles": 338,
+        "n_segments": 338,
+        "median_len": 66.0,
+        "count_line_y": 223,
+        "count_line_vehicles": 328
+      },
+      {
+        "seq": "MVI_40243",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1265
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1265,
+        "n_frames_annotated": 1265,
+        "n_vehicles": 173,
+        "n_segments": 173,
+        "median_len": 61.0,
+        "count_line_y": 265,
+        "count_line_vehicles": 164
+      },
+      {
+        "seq": "MVI_40244",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1345
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1345,
+        "n_frames_annotated": 1345,
+        "n_vehicles": 162,
+        "n_segments": 162,
+        "median_len": 56.0,
+        "count_line_y": 242,
+        "count_line_vehicles": 159
+      },
+      {
+        "seq": "MVI_40732",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            2120
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2120,
+        "n_frames_annotated": 2120,
+        "n_vehicles": 72,
+        "n_segments": 72,
+        "median_len": 93.5,
+        "count_line_y": 375,
+        "count_line_vehicles": 39
+      },
+      {
+        "seq": "MVI_40751",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1145
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1145,
+        "n_frames_annotated": 1145,
+        "n_vehicles": 41,
+        "n_segments": 41,
+        "median_len": 71.0,
+        "count_line_y": 311,
+        "count_line_vehicles": 16
+      },
+      {
+        "seq": "MVI_40752",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            2025
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2025,
+        "n_frames_annotated": 2025,
+        "n_vehicles": 193,
+        "n_segments": 193,
+        "median_len": 89.0,
+        "count_line_y": 164,
+        "count_line_vehicles": 185
+      },
+      {
+        "seq": "MVI_40871",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1720
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1720,
+        "n_frames_annotated": 1720,
+        "n_vehicles": 37,
+        "n_segments": 37,
+        "median_len": 1400.0,
+        "count_line_y": 178,
+        "count_line_vehicles": 17
+      },
+      {
+        "seq": "MVI_40962",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1875
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1875,
+        "n_frames_annotated": 1875,
+        "n_vehicles": 90,
+        "n_segments": 90,
+        "median_len": 86.0,
+        "count_line_y": 170,
+        "count_line_vehicles": 86
+      },
+      {
+        "seq": "MVI_40963",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1820
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1820,
+        "n_frames_annotated": 1820,
+        "n_vehicles": 144,
+        "n_segments": 144,
+        "median_len": 81.0,
+        "count_line_y": 181,
+        "count_line_vehicles": 105
+      },
+      {
+        "seq": "MVI_40981",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1995
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1995,
+        "n_frames_annotated": 1995,
+        "n_vehicles": 121,
+        "n_segments": 121,
+        "median_len": 86.0,
+        "count_line_y": 270,
+        "count_line_vehicles": 116
+      },
+      {
+        "seq": "MVI_40991",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1820
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 153,
+            "runs": [
+              [
+                272,
+                335
+              ],
+              [
+                1567,
+                1655
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1820,
+        "n_frames_annotated": 1667,
+        "n_vehicles": 28,
+        "n_segments": 28,
+        "median_len": 156.0,
+        "count_line_y": 270,
+        "count_line_vehicles": 28
+      },
+      {
+        "seq": "MVI_40992",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            2160
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 38,
+            "runs": [
+              [
+                487,
+                490
+              ],
+              [
+                1557,
+                1590
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2160,
+        "n_frames_annotated": 2122,
+        "n_vehicles": 45,
+        "n_segments": 45,
+        "median_len": 111.0,
+        "count_line_y": 289,
+        "count_line_vehicles": 44
+      },
+      {
+        "seq": "MVI_41063",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            1505
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1505,
+        "n_frames_annotated": 1505,
+        "n_vehicles": 167,
+        "n_segments": 167,
+        "median_len": 66.0,
+        "count_line_y": 203,
+        "count_line_vehicles": 117
+      },
+      {
+        "seq": "MVI_41073",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            1825
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1825,
+        "n_frames_annotated": 1825,
+        "n_vehicles": 175,
+        "n_segments": 175,
+        "median_len": 66.0,
+        "count_line_y": 185,
+        "count_line_vehicles": 127
+      },
+      {
+        "seq": "MVI_63525",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            985
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 985,
+        "n_frames_annotated": 985,
+        "n_vehicles": 32,
+        "n_segments": 32,
+        "median_len": 71.0,
+        "count_line_y": 250,
+        "count_line_vehicles": 30
+      },
+      {
+        "seq": "MVI_63544",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1160
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 204,
+            "runs": [
+              [
+                892,
+                1095
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1160,
+        "n_frames_annotated": 956,
+        "n_vehicles": 17,
+        "n_segments": 17,
+        "median_len": 111.0,
+        "count_line_y": 203,
+        "count_line_vehicles": 15
+      },
+      {
+        "seq": "MVI_63552",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1150
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1150,
+        "n_frames_annotated": 1150,
+        "n_vehicles": 152,
+        "n_segments": 152,
+        "median_len": 51.0,
+        "count_line_y": 229,
+        "count_line_vehicles": 91
+      },
+      {
+        "seq": "MVI_63553",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1405
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1405,
+        "n_frames_annotated": 1405,
+        "n_vehicles": 190,
+        "n_segments": 190,
+        "median_len": 61.0,
+        "count_line_y": 232,
+        "count_line_vehicles": 127
+      },
+      {
+        "seq": "MVI_63554",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1445
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1445,
+        "n_frames_annotated": 1445,
+        "n_vehicles": 188,
+        "n_segments": 188,
+        "median_len": 56.0,
+        "count_line_y": 218,
+        "count_line_vehicles": 122
+      },
+      {
+        "seq": "MVI_63561",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1285
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1285,
+        "n_frames_annotated": 1285,
+        "n_vehicles": 188,
+        "n_segments": 188,
+        "median_len": 51.0,
+        "count_line_y": 203,
+        "count_line_vehicles": 158
+      },
+      {
+        "seq": "MVI_63563",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1390
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1390,
+        "n_frames_annotated": 1390,
+        "n_vehicles": 177,
+        "n_segments": 177,
+        "median_len": 56.0,
+        "count_line_y": 190,
+        "count_line_vehicles": 138
+      }
+    ]
+  },
+  "val": {
+    "n_sequences": 10,
+    "n_segments": 565,
+    "n_boxes": 66399,
+    "pct_boxes_ignored_flag": 3.733489962198226,
+    "length": {
+      "mean": 117.52035398230089,
+      "percentiles": {
+        "10": 36.0,
+        "25": 56.0,
+        "50": 96.0,
+        "75": 131.0,
+        "90": 211.0
+      },
+      "pct_below": {
+        "75": 39.11504424778761,
+        "150": 81.94690265486726
+      },
+      "hist": {
+        "[1,25)": 19,
+        "[25,50)": 88,
+        "[50,75)": 114,
+        "[75,100)": 68,
+        "[100,150)": 174,
+        "[150,200)": 36,
+        "[200,300)": 40,
+        "[300,500)": 12,
+        "[500,100000)": 14
+      }
+    },
+    "hf": {
+      "H25_F25": {
+        "pct_tracks_ge_HF": 81.06194690265487,
+        "n_windows": 8331
+      },
+      "H25_F50": {
+        "pct_tracks_ge_HF": 60.88495575221239,
+        "n_windows": 6300
+      },
+      "H25_F75": {
+        "pct_tracks_ge_HF": 48.849557522123895,
+        "n_windows": 4688
+      },
+      "H50_F25": {
+        "pct_tracks_ge_HF": 60.88495575221239,
+        "n_windows": 6300
+      },
+      "H50_F50": {
+        "pct_tracks_ge_HF": 48.849557522123895,
+        "n_windows": 4688
+      },
+      "H50_F75": {
+        "pct_tracks_ge_HF": 31.150442477876105,
+        "n_windows": 3486
+      },
+      "H75_F25": {
+        "pct_tracks_ge_HF": 48.849557522123895,
+        "n_windows": 4688
+      },
+      "H75_F50": {
+        "pct_tracks_ge_HF": 31.150442477876105,
+        "n_windows": 3486
+      },
+      "H75_F75": {
+        "pct_tracks_ge_HF": 18.053097345132745,
+        "n_windows": 2789
+      }
+    },
+    "count_line_age": {
+      "n_crossing_vehicles": 467,
+      "pct_age_below": {
+        "25": 28.90792291220557,
+        "50": 59.52890792291221,
+        "75": 73.87580299785867
+      }
+    },
+    "zero_accel": {
+      "tol_px": 0.05,
+      "pct_steps": 79.6629385628926,
+      "median_run": 4.0
+    },
+    "per_sequence": [
+      {
+        "seq": "MVI_20012",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            936
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 936,
+        "n_frames_annotated": 936,
+        "n_vehicles": 41,
+        "n_segments": 41,
+        "median_len": 193.0,
+        "count_line_y": 179,
+        "count_line_vehicles": 34
+      },
+      {
+        "seq": "MVI_20062",
+        "weather": "sunny",
+        "coverage": {
+          "xml_range": [
+            1,
+            800
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 800,
+        "n_frames_annotated": 800,
+        "n_vehicles": 27,
+        "n_segments": 27,
+        "median_len": 175.0,
+        "count_line_y": 207,
+        "count_line_vehicles": 20
+      },
+      {
+        "seq": "MVI_39781",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            1865
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 4,
+            "runs": [
+              [
+                337,
+                340
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1865,
+        "n_frames_annotated": 1861,
+        "n_vehicles": 50,
+        "n_segments": 50,
+        "median_len": 108.5,
+        "count_line_y": 220,
+        "count_line_vehicles": 48
+      },
+      {
+        "seq": "MVI_39801",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            885
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 885,
+        "n_frames_annotated": 885,
+        "n_vehicles": 43,
+        "n_segments": 43,
+        "median_len": 116.0,
+        "count_line_y": 230,
+        "count_line_vehicles": 40
+      },
+      {
+        "seq": "MVI_39861",
+        "weather": "night",
+        "coverage": {
+          "xml_range": [
+            1,
+            745
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 745,
+        "n_frames_annotated": 745,
+        "n_vehicles": 14,
+        "n_segments": 14,
+        "median_len": 188.0,
+        "count_line_y": 228,
+        "count_line_vehicles": 10
+      },
+      {
+        "seq": "MVI_39931",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1270
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 188,
+            "runs": [
+              [
+                677,
+                835
+              ],
+              [
+                977,
+                1005
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1270,
+        "n_frames_annotated": 1082,
+        "n_vehicles": 27,
+        "n_segments": 27,
+        "median_len": 141.0,
+        "count_line_y": 186,
+        "count_line_vehicles": 18
+      },
+      {
+        "seq": "MVI_40152",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1750
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 4,
+            "runs": [
+              [
+                1607,
+                1610
+              ]
+            ]
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1750,
+        "n_frames_annotated": 1746,
+        "n_vehicles": 49,
+        "n_segments": 49,
+        "median_len": 116.0,
+        "count_line_y": 270,
+        "count_line_vehicles": 47
+      },
+      {
+        "seq": "MVI_40181",
+        "weather": "cloudy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1700
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1700,
+        "n_frames_annotated": 1700,
+        "n_vehicles": 86,
+        "n_segments": 86,
+        "median_len": 61.0,
+        "count_line_y": 162,
+        "count_line_vehicles": 52
+      },
+      {
+        "seq": "MVI_63521",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            2055
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 2055,
+        "n_frames_annotated": 2055,
+        "n_vehicles": 90,
+        "n_segments": 90,
+        "median_len": 131.0,
+        "count_line_y": 164,
+        "count_line_vehicles": 88
+      },
+      {
+        "seq": "MVI_63562",
+        "weather": "rainy",
+        "coverage": {
+          "xml_range": [
+            1,
+            1185
+          ],
+          "a_outside_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "b_empty_in_xml": {
+            "n": 0,
+            "runs": []
+          },
+          "c_missing_mid": {
+            "n": 0,
+            "runs": []
+          }
+        },
+        "image_wh": [
+          960,
+          540
+        ],
+        "n_frames_images": 1185,
+        "n_frames_annotated": 1185,
+        "n_vehicles": 138,
+        "n_segments": 138,
+        "median_len": 51.0,
+        "count_line_y": 177,
+        "count_line_vehicles": 110
+      }
+    ]
+  }
+}
