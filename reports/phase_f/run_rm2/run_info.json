@@ -1,11 +1,12 @@
 {
-  "timestamp_utc": "2026-12-08T12:48:36+00:00",
+  "timestamp_utc": "2026-12-08T14:55:35+00:00",
   "argv": [
     "/Users/najer/Code/LSTMvsTLSTM/src/tatrack/rm2/run.py",
+    "--runs",
+    "runs",
     "--configs",
-    "default",
-    "kf",
-    "cv",
+    "lstm",
+    "tlstm",
     "--workers",
     "8"
   ],
@@ -22,7 +23,7 @@
     "ultralytics": "8.4.194",
     "pytest": "8.2.0"
   },
-  "commit": "6db307c4fc1cb0d982c9ac0a6794d37a23d14e4a",
+  "commit": "8cf439414f5e705504085eadfb9979d05f52e3b6",
   "git_dirty": true,
   "gpu": "mps"
 }

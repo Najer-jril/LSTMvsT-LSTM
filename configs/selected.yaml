@@ -45,3 +45,13 @@ coverage:
   75:
     gaps_pct: 45.16601107361906
     crossings_pct: 26.12419700214133
+prototype_panel:
+  config: lstm
+  tie_break_applied: true
+  IDF1:
+    lstm: 0.8556327064585597
+    tlstm: 0.8556032231387053
+  IDSW_total:
+    lstm: 627.4
+    tlstm: 635.4
+  n_conditions: 9
