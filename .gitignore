@@ -1,0 +1,13 @@
+/dataset
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store
+.venv/
+/runs/
+/cache/
+# prototype build artefacts and data
+prototype/frontend/node_modules/
+prototype/frontend/dist/
+prototype/data/
