@@ -1,8 +1,12 @@
-# Frame-loss simulator (proposal §3.3.4, Table 3.7). Used from Phase B.
+# Frame-loss simulator (proposal §3.3.4, Table 3.7).
 # Mask: 1 = frame received, 0 = frame lost. Same mask for all vehicles in a sequence.
+# The mask covers the clipped XML range of a sequence (data.yaml frame_coverage).
 first_frame_always_received: true
 fps: 25
 seeds: [0, 1, 2, 3, 4]
+# Per-sequence seed: SeedSequence(entropy=seed_entropy, spawn_key=(crc32(seq), pattern, level, seed)).
+seed_entropy: 20261208
+patterns: [uniform, random, ge]   # uniform is deterministic: every seed gives the same mask
 levels:
   light:
     uniform_fps: 10
@@ -19,5 +23,9 @@ levels:
     random_L: 0.20
     ge_L: 0.20
     ge_burst_mean: 10
-patterns: [uniform, random, ge]
 gap_len_bins: [[1, 2], [3, 9], [10, 25], [26, null]]
+verify:
+  splits: [train, val]
+  # Pooled over all sequences of the verify splits, per (pattern, level, seed).
+  L_rel_tol: 0.10
+  burst_rel_tol: 0.10
