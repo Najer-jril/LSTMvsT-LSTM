@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasil RM1 — Validasi, hasil awal</title>
+<style>
+.viz-root{color-scheme:light;--surface:#fff;--page:#f9f9f9;--text:#191919;--text2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.1);--ref:#666}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text);min-height:100vh;padding:24px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text2);font-size:14px;margin:0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border);margin-left:8px;vertical-align:middle;color:var(--text2)}
+.filters{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--page);padding:12px 0;margin:12px 0;border-bottom:1px solid var(--border)}
+.filters label{font-size:13px;color:var(--text2);display:flex;gap:6px;align-items:center}
+.filters select{font:inherit;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.chk{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--text)}
+.key{display:inline-block;width:14px;height:2px;border-radius:1px;vertical-align:middle}
+.keydot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .desc{color:var(--text2);font-size:13px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:4px 0 8px;color:var(--text2)}
+.legend span{display:flex;gap:6px;align-items:center}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sel > div{border:1px solid var(--border);border-radius:8px;padding:10px}
+.sel b{display:block;font-size:13px;color:var(--text2);font-weight:500}
+.sel span{font-size:16px;font-weight:600}
+.note{font-size:13px;color:var(--text2)}
+svg{display:block;max-width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--text2);font-size:11px}
+svg .val{fill:var(--text);font-size:12px}
+details{margin-top:10px;font-size:13px}
+summary{cursor:pointer;color:var(--text2)}
+table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:10;min-width:120px}
+.tip .h{color:var(--text2);margin-bottom:4px}
+.tip .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tip .r b{font-variant-numeric:tabular-nums}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.gal figure{margin:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.gal figcaption{padding:8px 10px;font-size:12px;color:var(--text2)}
+.gal figcaption b{color:var(--text)}
+.empty{padding:24px;text-align:center;color:var(--text2);font-size:14px;border:1px dashed var(--border);border-radius:8px}
+.panels{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<header>
+  <h1>Hasil RM1: akurasi pengisian posisi selama frame hilang <span class="badge" id="label"></span></h1>
+  <p class="sub">10 sekuens validasi × 9 kondisi kehilangan frame × 5 seed. ADE<sub>n</sub> = galat rata-rata di langkah 1..k dibagi tinggi kotak GT (lebih kecil lebih baik). Data uji tidak dipakai.</p>
+</header>
+<div class="filters" id="filters">
+  <label>Pola <select id="f-pattern"></select></label>
+  <label>Tingkat <select id="f-level"></select></label>
+  <span id="f-models" style="display:flex;gap:12px;flex-wrap:wrap"></span>
+</div>
+<section class="card"><h2>Model terpilih (seleksi di validasi)</h2><p class="desc">Kriteria: ADE<sub>n</sub>, median per sekuens → rata-rata 5 seed → rata-rata 10 sekuens × 9 kondisi. Kumpulan celah sama untuk semua model: umur track ≥ 75 frame dan k+1 ≤ 75.</p><div class="sel" id="selected"></div><p class="note" id="notes"></p></section>
+<section class="card"><h2>1. Peta panas H × F: ADE<sub>n</sub> LSTM dan T-LSTM</h2><p class="desc">Setiap sel = satu run. Sel bercincin = terbaik di panel itu. Mengikuti filter pola dan tingkat.</p><div id="c1"></div></section>
+<section class="card"><h2>2. Papan skor per pola × tingkat</h2><p class="desc">Titik = rata-rata 10 sekuens; garis vertikal = rentang antarkuartil antar-sekuens; garis putus-putus = interpolasi linear (acuan offline, memakai posisi sesudah celah).</p><div class="legend" id="l2"></div><div id="c2"></div></section>
+<section class="card"><h2>3. Galat menurut panjang celah k</h2><p class="desc">ADE<sub>n</sub> per bin panjang celah. Angka di bawah sumbu = jumlah celah per bin (semua seed).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
+<section class="card"><h2>4. Galat per langkah prediksi</h2><p class="desc">Galat ternormalisasi di langkah s sesudah observasi terakhir, dirata-rata atas semua celah yang mencapai langkah s. Hanya langkah yang dicapai oleh cukup banyak celah (<span id="minstep"></span>) yang ditampilkan.</p><div class="legend" id="l4"></div><div id="c4"></div></section>
+<section class="card"><h2>5. Contoh trajektori di atas citra asli</h2><p class="desc">Garis putih utuh = GT; titik abu-abu = frame hilang; garis putus-putus berwarna = prediksi tiap model. Kondisi: <span id="galcond"></span>.</p><div class="legend" id="l5"></div><div class="gal" id="c5"></div></section>
+<section class="card"><h2>6. Siapa yang menangani celah</h2><p class="desc">Proporsi celah (k+1 ≤ 75, semua umur) yang ditangani model, cadangan KF karena umur track &lt; H, atau cadangan KF karena k+1 &gt; F. Per run, as-deployed.</p><div class="legend" id="l6"></div><div id="c6"></div></section>
+<section class="card"><h2>7. Segmen linear vs titik belok</h2><p class="desc">GT UA-DETRAC kemungkinan diinterpolasi linear. Celah "linear" = semua percepatan GT di sepanjang celah nol (toleransi 0,05 px); "belok" = selain itu.</p><div class="legend" id="l7"></div><div id="c7"></div></section>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const PNAME = {uniform:"Seragam", random:"Acak", ge:"Berkelompok (GE)", all:"Semua"};
+const LNAME = {light:"Ringan", medium:"Sedang", heavy:"Berat", all:"Semua"};
+const GNAME = {linear:"Linear", turn:"Belok"};
+const state = {pattern:"all", level:"all", models:new Set(D.viz.models.order)};
+const dark = () => getComputedStyle(document.querySelector(".viz-root")).colorScheme === "dark";
+const mcol = m => (dark() ? D.viz.models.dark : D.viz.models.light)[m];
+const hcol = h => (dark() ? D.viz.handlers.dark : D.viz.handlers.light)[h];
+const mname = m => D.viz.models.names[m] || m;
+const fmt = (v, d=3) => v == null ? "–" : v.toFixed(d);
+const present = m => D.models_present.includes(m);
+const activeModels = () => D.viz.models.order.filter(m => state.models.has(m) && present(m));
+const condOk = r => (state.pattern === "all" || r.pattern === state.pattern) && (state.level === "all" || r.level === state.level);
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+
+function el(tag, attrs={}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs={}) { const t = el("text", {x, y, ...attrs}, parent); t.textContent = s; return t; }
+function svgBox(container, w, h) { const s = el("svg", {viewBox:`0 0 ${w} ${h}`, width:w, height:h, role:"img"}); container.appendChild(s); return s; }
+function scale(d0, d1, r0, r1) { return v => r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0); }
+function niceTicks(lo, hi, n=5) {
+  const span = hi - lo || 1, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => span / s <= n) || p * 10;
+  const out = []; let v = Math.floor(lo / step) * step;
+  out.push(+v.toFixed(10));
+  while (out[out.length - 1] < hi - 1e-12) { v += step; out.push(+v.toFixed(10)); }
+  out.dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (step / Math.pow(10, Math.floor(Math.log10(step))) === 2.5 ? 1 : 0));
+  return out;
+}
+function yAxis(svg, ys, ticks, x0, x1) {
+  const dec = ticks.dec;
+  for (const t of ticks) {
+    el("line", {x1:x0, x2:x1, y1:ys(t), y2:ys(t), stroke:"var(--grid)", "stroke-width":1}, svg);
+    txt(svg, x0 - 6, ys(t) + 4, t.toFixed(dec), {"text-anchor":"end"});
+  }
+}
+const tip = document.getElementById("tip");
+function showTip(ev, head, rows) {
+  tip.replaceChildren();
+  const h = document.createElement("div"); h.className = "h"; h.textContent = head; tip.appendChild(h);
+  for (const [color, name, value, isDot] of rows) {
+    const r = document.createElement("div"); r.className = "r";
+    const l = document.createElement("span");
+    if (color) { const k = document.createElement("span"); k.className = isDot ? "keydot" : "key"; k.style.background = color; l.appendChild(k); l.append(" "); }
+    l.append(name); const b = document.createElement("b"); b.textContent = value;
+    r.append(b, l); tip.appendChild(r);
+  }
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function hoverable(node, head, rows) {
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("pointermove", e => showTip(e, head, rows()));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); showTip({clientX:b.right, clientY:b.top}, head, rows()); });
+  node.addEventListener("blur", hideTip);
+}
+function legend(id, items, shape="line") {
+  const L = document.getElementById(id); L.replaceChildren();
+  for (const [color, name] of items) {
+    const s = document.createElement("span"); const k = document.createElement("span");
+    k.className = shape === "dot" ? "keydot" : "key";
+    if (shape === "rect") { k.style.width = "12px"; k.style.height = "12px"; k.style.borderRadius = "3px"; }
+    k.style.background = color; s.append(k, document.createTextNode(name)); L.appendChild(s);
+  }
+}
+function table(container, head, rows) {
+  const d = document.createElement("details"), s = document.createElement("summary");
+  s.textContent = "Tabel data"; d.appendChild(s);
+  const t = document.createElement("table"), tr = document.createElement("tr");
+  for (const h of head) { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); }
+  t.appendChild(tr);
+  for (const r of rows) { const row = document.createElement("tr"); for (const c of r) { const td = document.createElement("td"); td.textContent = c; row.appendChild(td); } t.appendChild(row); }
+  d.appendChild(t); container.appendChild(d);
+}
+function empty(c, msg) { const e = document.createElement("div"); e.className = "empty"; e.textContent = msg; c.appendChild(e); }
+
+// ---- header, filters, selected ------------------------------------------------------
+document.getElementById("label").textContent = D.label;
+function initFilters() {
+  const fp = document.getElementById("f-pattern"), fl = document.getElementById("f-level");
+  for (const p of ["all", ...D.patterns]) fp.add(new Option(PNAME[p], p));
+  for (const l of ["all", ...D.levels]) fl.add(new Option(LNAME[l], l));
+  fp.onchange = () => { state.pattern = fp.value; render(); };
+  fl.onchange = () => { state.level = fl.value; render(); };
+  const fm = document.getElementById("f-models");
+  for (const m of D.viz.models.order) {
+    const lab = document.createElement("label"); lab.className = "chk";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true; cb.disabled = !present(m);
+    cb.onchange = () => { cb.checked ? state.models.add(m) : state.models.delete(m); render(); };
+    const k = document.createElement("span"); k.className = "key"; k.dataset.model = m;
+    lab.append(cb, k, document.createTextNode(mname(m) + (present(m) ? "" : " (belum ada)")));
+    fm.appendChild(lab);
+  }
+}
+function renderSelected() {
+  const S = D.selected, c = document.getElementById("selected"); c.replaceChildren();
+  const items = [["CV sadar celah", S.cv ? `w = ${S.cv.w}` : "–", S.cv && S.cv.ade_n],
+    ["KF sadar celah", S.kf ? `q = ${S.kf.q_scale}` : "–", S.kf && S.kf.ade_n],
+    ["LSTM", S.lstm ? `H ${S.lstm.H} / F ${S.lstm.F}` : "belum ada", S.lstm && S.lstm.ade_n],
+    ["T-LSTM", S.tlstm ? `H ${S.tlstm.H} / F ${S.tlstm.F} / g ${S.tlstm.g}` : "belum ada", S.tlstm && S.tlstm.ade_n],
+    ["Interpolasi linear (acuan)", "offline", S.interp_reference && S.interp_reference.ade_n]];
+  for (const [n, v, a] of items) {
+    const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"), q = document.createElement("div");
+    b.textContent = n; s.textContent = v; q.className = "note"; q.textContent = `ADE_n ${fmt(a)}`; d.append(b, s, q); c.appendChild(d);
+  }
+  document.getElementById("notes").textContent = (S.notes || []).join(" · ");
+}
+
+// ---- 1. heatmap -----------------------------------------------------------------------
+function c1() {
+  const c = document.getElementById("c1"); c.replaceChildren();
+  if (!D.heatmap.length) return empty(c, "Belum ada hasil LSTM / T-LSTM (menunggu pelatihan selesai).");
+  const panels = [["lstm", null, "LSTM"], ["tlstm", "log", "T-LSTM, g = log"], ["tlstm", "inv", "T-LSTM, g = inv"]];
+  const Hs = [...new Set(D.heatmap.map(r => r.H))].sort((a, b) => a - b), Fs = [...new Set(D.heatmap.map(r => r.F))].sort((a, b) => a - b);
+  const val = {}; for (const r of D.heatmap.filter(condOk)) { (val[r.run] = val[r.run] || []).push(r.ade_n); }
+  const v = Object.fromEntries(Object.entries(val).map(([k, a]) => [k, mean(a)]));
+  const all = Object.values(v).filter(x => x != null), lo = Math.min(...all), hi = Math.max(...all);
+  const ramp = D.viz.sequential, cell = 64, pad = 46;
+  const W = panels.length * (Fs.length * cell + pad + 24), Hh = Hs.length * cell + 60;
+  const svg = svgBox(c, W, Hh); const rows = [];
+  panels.forEach(([kind, g, title], pi) => {
+    const ox = pi * (Fs.length * cell + pad + 24) + pad, oy = 24;
+    txt(svg, ox, 14, title, {class:"val", "font-weight":600});
+    let best = null;
+    Hs.forEach((H, i) => Fs.forEach((F, j) => {
+      const run = `${kind}${g ? "_" + g : ""}_H${H}_F${F}`, x = v[run];
+      if (x != null && (best == null || x < best[0])) best = [x, i, j];
+    }));
+    Hs.forEach((H, i) => {
+      txt(svg, ox - 8, oy + i * cell + cell / 2 + 4, `H ${H}`, {"text-anchor":"end"});
+      Fs.forEach((F, j) => {
+        const run = `${kind}${g ? "_" + g : ""}_H${H}_F${F}`, x = v[run];
+        const t = x == null ? null : Math.round((x - lo) / ((hi - lo) || 1) * (ramp.length - 1));
+        const r = el("rect", {x:ox + j * cell + 1, y:oy + i * cell + 1, width:cell - 2, height:cell - 2, rx:4,
+          fill: x == null ? "var(--grid)" : ramp[t]}, svg);
+        if (x != null) txt(svg, ox + j * cell + cell / 2, oy + i * cell + cell / 2 + 4, x.toFixed(3),
+          {"text-anchor":"middle", style:`fill:${t >= 3 ? "#ffffff" : "#191919"};font-size:12px`});
+        else txt(svg, ox + j * cell + cell / 2, oy + i * cell + cell / 2 + 4, "belum", {"text-anchor":"middle"});
+        hoverable(r, `${title} · H ${H} / F ${F}`, () => [[null, "ADE_n", fmt(x)]]);
+        rows.push([title, H, F, fmt(x)]);
+      });
+    });
+    Fs.forEach((F, j) => txt(svg, ox + j * cell + cell / 2, oy + Hs.length * cell + 16, `F ${F}`, {"text-anchor":"middle"}));
+    if (best) el("rect", {x:ox + best[2] * cell + 1, y:oy + best[1] * cell + 1, width:cell - 2, height:cell - 2, rx:4,
+      fill:"none", stroke:"var(--text)", "stroke-width":2.5}, svg);
+  });
+  table(c, ["Model", "H", "F", "ADE_n"], rows);
+}
+
+// ---- 2. scoreboard ---------------------------------------------------------------------
+function c2() {
+  const c = document.getElementById("c2"); c.replaceChildren();
+  const ms = activeModels(); legend("l2", [...ms.map(m => [mcol(m), mname(m)]), ["var(--ref)", mname("interp")]], "dot");
+  const sb = D.scoreboard.filter(r => r.metric === "ade_n");
+  const ys = sb.filter(r => ms.includes(r.model) || r.model === "interp").flatMap(r => [r.lo, r.hi, r.mean]).filter(x => x != null);
+  if (!ys.length) return empty(c, "Tidak ada data.");
+  const ticks = niceTicks(0, Math.max(...ys)), pw = 340, ph = 200, m = {l:44, t:28, b:24};
+  const svg = svgBox(c, pw * 3 + 20, (ph + m.t + m.b) * 3);
+  const rows = [];
+  D.patterns.forEach((p, i) => D.levels.forEach((lv, j) => {
+    const ox = j * (pw + 10), oy = i * (ph + m.t + m.b);
+    const y = scale(0, ticks[ticks.length - 1], oy + m.t + ph, oy + m.t);
+    txt(svg, ox + m.l, oy + 16, `${PNAME[p]} · ${LNAME[lv]}`, {class:"val", "font-weight":600});
+    yAxis(svg, y, ticks, ox + m.l, ox + pw - 6);
+    const ip = sb.find(r => r.model === "interp" && r.pattern === p && r.level === lv);
+    if (ip && ip.mean != null) el("line", {x1:ox + m.l, x2:ox + pw - 6, y1:y(ip.mean), y2:y(ip.mean), stroke:"var(--ref)", "stroke-width":1.5, "stroke-dasharray":"4 3"}, svg);
+    const step = (pw - m.l - 6) / (ms.length + 1);
+    ms.forEach((mo, k) => {
+      const r = sb.find(q => q.model === mo && q.pattern === p && q.level === lv); if (!r || r.mean == null) return;
+      const x = ox + m.l + step * (k + 1);
+      el("line", {x1:x, x2:x, y1:y(r.lo), y2:y(r.hi), stroke:mcol(mo), "stroke-width":2, "stroke-linecap":"round"}, svg);
+      el("circle", {cx:x, cy:y(r.mean), r:5, fill:mcol(mo), stroke:"var(--surface)", "stroke-width":2}, svg);
+      const hit = el("rect", {x:x - 14, y:oy + m.t, width:28, height:ph, fill:"transparent"}, svg);
+      hoverable(hit, `${PNAME[p]} · ${LNAME[lv]} · ${mname(mo)}`, () => [[mcol(mo), "rata-rata", fmt(r.mean), true],
+        [null, "kuartil 1–3", `${fmt(r.lo)}–${fmt(r.hi)}`], [null, "interpolasi", fmt(ip && ip.mean)]]);
+      rows.push([PNAME[p], LNAME[lv], mname(mo), fmt(r.mean), fmt(r.lo), fmt(r.hi)]);
+    });
+    ms.forEach((mo, k) => txt(svg, ox + m.l + step * (k + 1), oy + m.t + ph + 16, D.viz.models.short[mo], {"text-anchor":"middle"}));
+    if (ip) rows.push([PNAME[p], LNAME[lv], mname("interp"), fmt(ip.mean), fmt(ip.lo), fmt(ip.hi)]);
+  }));
+  table(c, ["Pola", "Tingkat", "Model", "ADE_n rata-rata", "Q1", "Q3"], rows);
+}
+
+// ---- line chart helper (3, 4) -----------------------------------------------------------
+function lineChart(c, xs, series, opts) {
+  const W = 1080, H = 320, m = {l:52, r:120, t:16, b:opts.counts ? 54 : 36};
+  const all = series.flatMap(s => s.values).filter(v => v != null);
+  if (!all.length) return empty(c, "Tidak ada data untuk filter ini.");
+  const ticks = niceTicks(0, Math.max(...all)), svg = svgBox(c, W, H);
+  const x = opts.band ? (i => m.l + (i + 0.5) * (W - m.l - m.r) / xs.length) : scale(0, xs.length - 1, m.l, W - m.r);
+  const y = scale(0, ticks[ticks.length - 1], H - m.b, m.t);
+  yAxis(svg, y, ticks, m.l, W - m.r);
+  el("line", {x1:m.l, x2:W - m.r, y1:H - m.b, y2:H - m.b, stroke:"var(--axis)", "stroke-width":1}, svg);
+  xs.forEach((v, i) => { if (opts.band || i === 0 || (i + 1) % opts.every === 0) txt(svg, x(i), H - m.b + 16, opts.xlab(v), {"text-anchor":"middle"}); });
+  if (opts.counts) xs.forEach((v, i) => txt(svg, x(i), H - m.b + 34, `n = ${opts.counts[i].toLocaleString("id-ID")}`, {"text-anchor":"middle"}));
+  txt(svg, m.l, H - 2, opts.xtitle);
+  const ends = [];
+  for (const s of series) {
+    let d = ""; s.values.forEach((v, i) => { if (v == null) return; d += (d ? "L" : "M") + x(i) + "," + y(v); });
+    el("path", {d, fill:"none", stroke:s.color, "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round"}, svg);
+    if (opts.band) s.values.forEach((v, i) => v != null && el("circle", {cx:x(i), cy:y(v), r:4.5, fill:s.color, stroke:"var(--surface)", "stroke-width":2}, svg));
+    const li = s.values.map((v, i) => v != null ? i : -1).filter(i => i >= 0).pop();
+    if (li != null) ends.push({x:x(li) + 8, y:y(s.values[li]) + 4, name:s.name});
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 14);
+  for (const e of ends) txt(svg, e.x, e.y, e.name, {class:"val"});
+  const cross = el("line", {y1:m.t, y2:H - m.b, stroke:"var(--axis)", "stroke-width":1, visibility:"hidden"}, svg);
+  const hit = el("rect", {x:m.l, y:m.t, width:W - m.l - m.r, height:H - m.t - m.b, fill:"transparent"}, svg);
+  hit.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width;
+    let i = 0, best = 1e9; xs.forEach((_, k) => { const dd = Math.abs(x(k) - px); if (dd < best) { best = dd; i = k; } });
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    showTip(e, `${opts.xtitle}: ${opts.xlab(xs[i])}`, series.map(s => [s.color, s.name, fmt(s.values[i])]));
+  });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+function c3() {
+  const c = document.getElementById("c3"); c.replaceChildren(); const ms = activeModels();
+  legend("l3", ms.map(m => [mcol(m), mname(m)]));
+  const rows = D.kbin.filter(condOk);
+  const series = ms.map(mo => ({name:mname(mo), color:mcol(mo), values:D.kbins.map(b => mean(rows.filter(r => r.model === mo && r.group === b).map(r => r.ade_n)))}));
+  const ref = ms[0] || "kf";
+  const counts = D.kbins.map(b => rows.filter(r => r.model === ref && r.group === b).reduce((s, r) => s + r.n, 0));
+  lineChart(c, D.kbins, series, {band:true, xlab:b => b, xtitle:"panjang celah k (frame)", counts});
+  table(c, ["Model", ...D.kbins], series.map(s => [s.name, ...s.values.map(v => fmt(v))]));
+}
+function c4() {
+  const c = document.getElementById("c4"); c.replaceChildren(); const ms = activeModels();
+  legend("l4", ms.map(m => [mcol(m), mname(m)]));
+  const rows = D.steps.filter(condOk);
+  const nAt = st => rows.filter(r => r.model === "kf" && r.step === st).reduce((a, r) => a + r.n, 0);
+  let S = 0; for (let st = 1; st <= Math.max(...D.steps.map(r => r.step)); st++) if (nAt(st) >= D.min_step_gaps) S = st;
+  const xs = [...Array(S).keys()].map(i => i + 1);
+  const series = ms.map(mo => ({name:mname(mo), color:mcol(mo), values:xs.map(s => {
+    const rr = rows.filter(r => r.model === mo && r.step === s), n = rr.reduce((a, r) => a + r.n, 0);
+    return n ? rr.reduce((a, r) => a + r.err_n * r.n, 0) / n : null; })}));
+  lineChart(c, xs, series, {xlab:s => String(s), xtitle:"langkah prediksi s", every:5});
+  table(c, ["Langkah", ...series.map(s => s.name)], xs.filter(s => s === 1 || s % 5 === 0).map(s => [s, ...series.map(se => fmt(se.values[s - 1]))]));
+}
+
+// ---- 5. gallery --------------------------------------------------------------------------
+function c5() {
+  const c = document.getElementById("c5"); c.replaceChildren(); const ms = activeModels();
+  legend("l5", [["#ffffff", "GT"], ["#9c9c9c", "frame hilang"], ...ms.map(m => [mcol(m), mname(m)])]);
+  document.getElementById("galcond").textContent = "Berkelompok (GE), berat, seed 0";
+  if (!D.gallery.length) return empty(c, "Belum ada contoh.");
+  for (const g of D.gallery) {
+    const f = document.createElement("figure"); c.appendChild(f);
+    const [cx, cy, cw, ch] = g.crop, W = 340, H = Math.round(W * ch / cw), s = W / cw;
+    const svg = svgBox(f, W, H); svg.style.width = "100%";
+    if (g.jpeg) el("image", {href:"data:image/jpeg;base64," + g.jpeg, x:0, y:0, width:W, height:H}, svg);
+    else { el("rect", {x:0, y:0, width:W, height:H, fill:"#3a3a3a"}, svg); txt(svg, 8, 16, "citra tidak tersedia", {style:"fill:#efefef"}); }
+    const P = p => [(p[0] - cx) * s, (p[1] - cy) * s];
+    const gt = g.gt.map(P);
+    el("path", {d:"M" + gt.map(p => p.join(",")).join("L"), fill:"none", stroke:"#0b0b0b", "stroke-width":4.5, "stroke-linecap":"round", opacity:.6}, svg);
+    el("path", {d:"M" + gt.map(p => p.join(",")).join("L"), fill:"none", stroke:"#ffffff", "stroke-width":2, "stroke-linecap":"round"}, svg);
+    gt.forEach((p, i) => { if (!g.received[i]) el("circle", {cx:p[0], cy:p[1], r:3.5, fill:"#9c9c9c", stroke:"#0b0b0b", "stroke-width":1}, svg); });
+    const start = gt[g.gap_start - 1];
+    for (const mo of ms) {
+      if (!g.pred[mo]) continue;
+      const pts = [start, ...g.pred[mo].map(P)];
+      el("path", {d:"M" + pts.map(p => p.join(",")).join("L"), fill:"none", stroke:"#0b0b0b", "stroke-width":4, opacity:.45, "stroke-dasharray":"6 4"}, svg);
+      el("path", {d:"M" + pts.map(p => p.join(",")).join("L"), fill:"none", stroke:mcol(mo), "stroke-width":2, "stroke-dasharray":"6 4", "stroke-linecap":"round"}, svg);
+    }
+    const cap = document.createElement("figcaption"), b = document.createElement("b");
+    b.textContent = g.type[0].toUpperCase() + g.type.slice(1);
+    cap.append(b, document.createTextNode(` · ${g.seq}, kendaraan ${g.vehicle}, k = ${g.k} · ADE_n: ` +
+      ms.filter(mo => g.ade_n[mo] != null).map(mo => `${mname(mo)} ${fmt(g.ade_n[mo], 2)}`).join(", ")));
+    f.appendChild(cap);
+  }
+}
+
+// ---- 6. handlers (stacked bars) -------------------------------------------------------
+function c6() {
+  const c = document.getElementById("c6"); c.replaceChildren();
+  const H = D.viz.handlers; legend("l6", H.order.map(h => [hcol(h), H.names[h]]), "rect");
+  if (!D.handlers.length) return empty(c, "Belum ada hasil LSTM / T-LSTM (menunggu pelatihan selesai).");
+  const agg = {}; for (const r of D.handlers.filter(condOk)) { const a = agg[r.run] = agg[r.run] || {model:0, fallback_H:0, fallback_F:0}; for (const h of H.order) a[h] += r[h]; }
+  const runs = Object.keys(agg).sort(), bar = 18, gap = 8, W = 1080, m = {l:150, r:20, t:8};
+  const svg = svgBox(c, W, m.t + runs.length * (bar + gap) + 24), x = scale(0, 1, m.l, W - m.r);
+  [0, .25, .5, .75, 1].forEach(t => { el("line", {x1:x(t), x2:x(t), y1:m.t, y2:m.t + runs.length * (bar + gap), stroke:"var(--grid)"}, svg); txt(svg, x(t), m.t + runs.length * (bar + gap) + 16, `${t * 100}%`, {"text-anchor":"middle"}); });
+  const rows = [];
+  runs.forEach((run, i) => {
+    const a = agg[run], tot = H.order.reduce((s, h) => s + a[h], 0) || 1, yy = m.t + i * (bar + gap);
+    txt(svg, m.l - 8, yy + bar / 2 + 4, run, {"text-anchor":"end"});
+    let acc = 0;
+    H.order.forEach(h => {
+      const w = a[h] / tot; if (w <= 0) return;
+      const r = el("rect", {x:x(acc) + (acc > 0 ? 1 : 0), y:yy, width:Math.max(x(acc + w) - x(acc) - (acc > 0 ? 1 : 0) - (acc + w < 1 ? 1 : 0), 0.5), height:bar, fill:hcol(h)}, svg);
+      hoverable(r, run, () => H.order.map(k => [hcol(k), H.names[k], `${(100 * a[k] / tot).toFixed(1)}%`]));
+      acc += w;
+    });
+    rows.push([run, ...H.order.map(k => `${(100 * a[k] / tot).toFixed(1)}%`), tot]);
+  });
+  table(c, ["Run", ...H.order.map(k => H.names[k]), "Jumlah celah"], rows);
+}
+
+// ---- 7. linear vs turn (grouped bars) ------------------------------------------------------
+function c7() {
+  const c = document.getElementById("c7"); c.replaceChildren(); const ms = activeModels();
+  legend("l7", ms.map(m => [mcol(m), mname(m)]), "rect");
+  const rows = D.linear.filter(condOk), groups = ["linear", "turn"];
+  const v = {}; for (const g of groups) for (const mo of ms) v[g + mo] = mean(rows.filter(r => r.group === g && r.model === mo).map(r => r.ade_n));
+  const all = Object.values(v).filter(x => x != null); if (!all.length) return empty(c, "Tidak ada data.");
+  const W = 720, H = 300, m = {l:52, r:20, t:16, b:44}, ticks = niceTicks(0, Math.max(...all)), svg = svgBox(c, W, H);
+  const y = scale(0, ticks[ticks.length - 1], H - m.b, m.t); yAxis(svg, y, ticks, m.l, W - m.r);
+  const gw = (W - m.l - m.r) / groups.length, bw = Math.min(24, (gw * 0.6) / ms.length);
+  groups.forEach((g, gi) => {
+    const n = rows.filter(r => r.group === g && r.model === (ms[0] || "kf")).reduce((s, r) => s + r.n, 0);
+    const cx0 = m.l + gi * gw + gw / 2 - (ms.length * (bw + 2)) / 2;
+    ms.forEach((mo, k) => {
+      const val = v[g + mo]; if (val == null) return;
+      const x0 = cx0 + k * (bw + 2), top = y(val), base = H - m.b, r4 = Math.min(4, (base - top) / 2);
+      const p = el("path", {d:`M${x0},${base}V${top + r4}Q${x0},${top} ${x0 + r4},${top}H${x0 + bw - r4}Q${x0 + bw},${top} ${x0 + bw},${top + r4}V${base}Z`, fill:mcol(mo)}, svg);
+      hoverable(p, `${GNAME[g]} · ${mname(mo)}`, () => [[mcol(mo), "ADE_n", fmt(val)]]);
+    });
+    txt(svg, m.l + gi * gw + gw / 2, H - m.b + 18, GNAME[g], {"text-anchor":"middle", class:"val"});
+    txt(svg, m.l + gi * gw + gw / 2, H - m.b + 34, `n = ${n.toLocaleString("id-ID")} celah`, {"text-anchor":"middle"});
+  });
+  el("line", {x1:m.l, x2:W - m.r, y1:H - m.b, y2:H - m.b, stroke:"var(--axis)"}, svg);
+  table(c, ["Model", "Linear", "Belok"], ms.map(mo => [mname(mo), fmt(v["linear" + mo]), fmt(v["turn" + mo])]));
+}
+
+document.getElementById("minstep").textContent = `≥ ${D.min_step_gaps} celah`;
+function render() {
+  document.querySelectorAll("#f-models .key").forEach(k => k.style.background = mcol(k.dataset.model));
+  c1(); c2(); c3(); c4(); c5(); c6(); c7();
+}
+initFilters(); renderSelected(); render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script>
+</body>
+</html>
