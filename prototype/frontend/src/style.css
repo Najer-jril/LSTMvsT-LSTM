@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Palet Bab 3: abu netral + dua warna makna (biru = ByteTrack bawaan, oranye = penyambungan). */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-panel: #F7F7F7;
+  --color-ink: #1F1F1F;
+  --color-muted: #6B6B6B;
+  --color-rule: #E5E5E5;
+  --color-lost: #4A4A4A;
+  --color-bawaan: #0072B2;
+  --color-lstm: #D55E00;
+  --color-error: #B42318;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
