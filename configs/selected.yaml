@@ -12,3 +12,10 @@ interp_reference:
   ade_n: 0.001982167047812746
 notes:
 - LSTM/T-LSTM belum dievaluasi (menunggu pelatihan)
+coverage:
+  25:
+    crossings_pct: 71.09207708779442
+  50:
+    crossings_pct: 40.47109207708779
+  75:
+    crossings_pct: 26.12419700214133

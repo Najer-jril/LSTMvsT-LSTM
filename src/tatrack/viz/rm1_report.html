@@ -188,7 +188,21 @@ function renderSelected() {
     const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"), q = document.createElement("div");
     b.textContent = n; s.textContent = v; q.className = "note"; q.textContent = `ADE_n ${fmt(a)}`; d.append(b, s, q); c.appendChild(d);
   }
-  document.getElementById("notes").textContent = (S.notes || []).join(" · ");
+  const notes = [...(S.notes || [])];
+  for (const k of ["lstm", "tlstm"]) {
+    const e = S[k]; if (!e || e.rel_diff == null) continue;
+    notes.push(`${k.toUpperCase()}: terbaik ${e.best_run} (${fmt(e.best_ade_n)}), H75/F75 ${e.reference_run} (${fmt(e.reference_ade_n)}), selisih relatif ${(100 * e.rel_diff).toFixed(2)}% → ` +
+      (e.tie_rule_applied ? "aturan seri (< 1%): dipilih H75/F75" : "dipilih run terbaik"));
+  }
+  document.getElementById("notes").textContent = notes.join(" · ");
+  if (S.coverage) {
+    const c = document.getElementById("selected").parentNode;
+    const rows = Object.entries(S.coverage).map(([H, v]) => [`H = ${H}`, v.gaps_pct == null ? "–" : v.gaps_pct.toFixed(1) + "%", v.crossings_pct == null ? "–" : v.crossings_pct.toFixed(1) + "%"]);
+    const p = document.createElement("p"); p.className = "note";
+    p.textContent = "Cakupan per H (tidak dipakai untuk seleksi): celah RM1 validasi (k+1 ≤ 75, semua umur) dan penyeberangan garis hitung GT validasi dengan umur track ≥ H.";
+    c.appendChild(p); table(c, ["H", "Celah dengan umur ≥ H", "Penyeberangan garis dengan umur ≥ H"], rows);
+    c.querySelector("details:last-of-type").open = true;
+  }
 }
 
 // ---- 1. heatmap -----------------------------------------------------------------------
