@@ -32,3 +32,18 @@ handlers:
   dark: {model: "#9887ef", fallback_H: "#e24d8b", fallback_F: "#0aac23"}
 # Sequential (heatmap): blue ramp, light -> dark = low -> high error.
 sequential: ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+# RM2 tracker configurations (default ByteTrack = violet; others reuse the model colors). Validated.
+configs:
+  order: [default, kf, cv, lstm, tlstm]
+  names: {default: ByteTrack bawaan, kf: KF sadar celah, cv: CV sadar celah, lstm: LSTM, tlstm: T-LSTM}
+  light: {default: "#6a4ce2", kf: "#f2a600", cv: "#00b894", lstm: "#257de0", tlstm: "#f47230"}
+  dark: {default: "#9887ef", kf: "#d28e05", cv: "#00a888", lstm: "#338ced", tlstm: "#e76624"}
+# Count origin (stack order), validated set (same hues as the handler palette).
+origin:
+  order: [obs, fill_rec, fill_never]
+  names: {obs: Observasi nyata, fill_rec: Isian (tersambung kembali), fill_never: Isian (tidak tersambung)}
+  light: {obs: "#6a4ce2", fill_rec: "#ee7fac", fill_never: "#008a17"}
+  dark: {obs: "#9887ef", fill_rec: "#e24d8b", fill_never: "#0aac23"}
+# Diverging (signed count error): blue = under-count, red = over-count, gray midpoint.
+diverging: {under: "#257de0", over: "#ec4647", under_dark: "#338ced", over_dark: "#eb6263"}
+rm2_default_condition: [random, medium]   # condition shown first in RM2 charts 2-3

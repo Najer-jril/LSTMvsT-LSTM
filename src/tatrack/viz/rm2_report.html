@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasil RM2 — Validasi, hasil awal</title>
+<style>
+.viz-root{color-scheme:light;--surface:#fff;--page:#f9f9f9;--text:#191919;--text2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.1);--ref:#666}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface:#191919;--page:#0b0b0b;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.1);--ref:#9c9c9c}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text);min-height:100vh;padding:24px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text2);font-size:14px;margin:0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border);margin-left:8px;vertical-align:middle;color:var(--text2)}
+.filters{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--page);padding:12px 0;margin:12px 0;border-bottom:1px solid var(--border)}
+.filters label{font-size:13px;color:var(--text2);display:flex;gap:6px;align-items:center}
+.filters select{font:inherit;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.chk{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--text)}
+.key{display:inline-block;width:14px;height:2px;border-radius:1px;vertical-align:middle}
+.keydot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .desc{color:var(--text2);font-size:13px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:4px 0 8px;color:var(--text2)}
+.legend span{display:flex;gap:6px;align-items:center}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sel > div{border:1px solid var(--border);border-radius:8px;padding:10px}
+.sel b{display:block;font-size:13px;color:var(--text2);font-weight:500}
+.sel span{font-size:16px;font-weight:600}
+.note{font-size:13px;color:var(--text2)}
+svg{display:block;max-width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--text2);font-size:11px}
+svg .val{fill:var(--text);font-size:12px}
+details{margin-top:10px;font-size:13px}
+summary{cursor:pointer;color:var(--text2)}
+table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:10;min-width:120px}
+.tip .h{color:var(--text2);margin-bottom:4px}
+.tip .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tip .r b{font-variant-numeric:tabular-nums}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.gal figure{margin:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.gal figcaption{padding:8px 10px;font-size:12px;color:var(--text2)}
+.gal figcaption b{color:var(--text)}
+.empty{padding:24px;text-align:center;color:var(--text2);font-size:14px;border:1px dashed var(--border);border-radius:8px}
+.panels{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<header>
+  <h1>Hasil RM2: identitas kendaraan dan penghitungan <span class="badge" id="label"></span></h1>
+  <p class="sub">ByteTrack + 5 model gerak pada deteksi YOLO26n tersimpan, 10 sekuens validasi, tanpa kehilangan (L = 0) + 9 kondisi × 5 seed. IDF1/IDSW/Frag: TrackEval, IoU 0,5, hanya frame yang diterima.</p>
+  <p class="sub"><b>Utama (proposal):</b> posisi isian ikut dihitung (§3.3.6, §3.5.2). <b>Sensitivitas: hitungan tertunda</b> (usulan audit TD-005): hitungan yang dipicu posisi isian pada track yang tidak pernah tersambung kembali dibuang. Varian sensitivitas tidak masuk uji statistik.</p>
+</header>
+<div class="filters">
+  <label>Kondisi (grafik 2–3) <select id="f-cond"></select></label>
+  <span id="f-cfg" style="display:flex;gap:12px;flex-wrap:wrap"></span>
+</div>
+<section class="card"><h2>1. Papan skor per kondisi</h2><p class="desc">Panel ΔC utama dan tertunda memakai skala yang sama. Nilai per sekuens dirata-rata atas seed; IDF1 = rata-rata 10 sekuens; IDSW, Frag, ΔC = jumlah atas 10 sekuens. ΔC = Ĉ − C (C = jumlah kendaraan GT yang melintasi garis hitung, total <span id="ctot"></span>).</p><div class="legend" id="l1"></div><div id="c1"></div></section>
+<section class="card"><h2>2. ΔC bertanda: kurang hitung vs lebih hitung</h2><p class="desc">Kiri: utama (proposal). Kanan: sensitivitas, hitungan tertunda. Biru = kurang hitung, merah = lebih hitung.</p><div id="c2"></div></section>
+<section class="card"><h2>3. Asal hitungan</h2><p class="desc">Panjang batang = Ĉ utama. Tanpa segmen "isian (tidak tersambung)" = Ĉ hitungan tertunda. Garis vertikal = C (GT).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
+<section class="card"><h2>4. IDSW menurut panjang celah k</h2><div class="empty">Menyusul.</div></section>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const PNAME = {uniform:"Seragam", random:"Acak", ge:"Berkelompok (GE)", all:"Semua"};
+const LNAME = {light:"Ringan", medium:"Sedang", heavy:"Berat", all:"Semua"};
+const GNAME = {linear:"Linear", turn:"Belok"};
+
+const dark = () => getComputedStyle(document.querySelector(".viz-root")).colorScheme === "dark";
+const mcol = m => (dark() ? D.viz.models.dark : D.viz.models.light)[m];
+const hcol = h => (dark() ? D.viz.handlers.dark : D.viz.handlers.light)[h];
+const mname = m => D.viz.models.names[m] || m;
+const fmt = (v, d=3) => v == null ? "–" : v.toFixed(d);
+const present = m => D.models_present.includes(m);
+
+
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+
+function el(tag, attrs={}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs={}) { const t = el("text", {x, y, ...attrs}, parent); t.textContent = s; return t; }
+function svgBox(container, w, h) { const s = el("svg", {viewBox:`0 0 ${w} ${h}`, width:w, height:h, role:"img"}); container.appendChild(s); return s; }
+function scale(d0, d1, r0, r1) { return v => r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0); }
+function niceTicks(lo, hi, n=5) {
+  const span = hi - lo || 1, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => span / s <= n) || p * 10;
+  const out = []; let v = Math.floor(lo / step) * step;
+  out.push(+v.toFixed(10));
+  while (out[out.length - 1] < hi - 1e-12) { v += step; out.push(+v.toFixed(10)); }
+  out.dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (step / Math.pow(10, Math.floor(Math.log10(step))) === 2.5 ? 1 : 0));
+  return out;
+}
+function yAxis(svg, ys, ticks, x0, x1) {
+  const dec = ticks.dec;
+  for (const t of ticks) {
+    el("line", {x1:x0, x2:x1, y1:ys(t), y2:ys(t), stroke:"var(--grid)", "stroke-width":1}, svg);
+    txt(svg, x0 - 6, ys(t) + 4, t.toFixed(dec), {"text-anchor":"end"});
+  }
+}
+const tip = document.getElementById("tip");
+function showTip(ev, head, rows) {
+  tip.replaceChildren();
+  const h = document.createElement("div"); h.className = "h"; h.textContent = head; tip.appendChild(h);
+  for (const [color, name, value, isDot] of rows) {
+    const r = document.createElement("div"); r.className = "r";
+    const l = document.createElement("span");
+    if (color) { const k = document.createElement("span"); k.className = isDot ? "keydot" : "key"; k.style.background = color; l.appendChild(k); l.append(" "); }
+    l.append(name); const b = document.createElement("b"); b.textContent = value;
+    r.append(b, l); tip.appendChild(r);
+  }
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function hoverable(node, head, rows) {
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("pointermove", e => showTip(e, head, rows()));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); showTip({clientX:b.right, clientY:b.top}, head, rows()); });
+  node.addEventListener("blur", hideTip);
+}
+function legend(id, items, shape="line") {
+  const L = document.getElementById(id); L.replaceChildren();
+  for (const [color, name] of items) {
+    const s = document.createElement("span"); const k = document.createElement("span");
+    k.className = shape === "dot" ? "keydot" : "key";
+    if (shape === "rect") { k.style.width = "12px"; k.style.height = "12px"; k.style.borderRadius = "3px"; }
+    k.style.background = color; s.append(k, document.createTextNode(name)); L.appendChild(s);
+  }
+}
+function table(container, head, rows) {
+  const d = document.createElement("details"), s = document.createElement("summary");
+  s.textContent = "Tabel data"; d.appendChild(s);
+  const t = document.createElement("table"), tr = document.createElement("tr");
+  for (const h of head) { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); }
+  t.appendChild(tr);
+  for (const r of rows) { const row = document.createElement("tr"); for (const c of r) { const td = document.createElement("td"); td.textContent = c; row.appendChild(td); } t.appendChild(row); }
+  d.appendChild(t); container.appendChild(d);
+}
+function empty(c, msg) { const e = document.createElement("div"); e.className = "empty"; e.textContent = msg; c.appendChild(e); }
+
+
+const CN = c => D.viz.configs.names[c] || c;
+const ccol = c => (dark() ? D.viz.configs.dark : D.viz.configs.light)[c];
+const ocol = o => (dark() ? D.viz.origin.dark : D.viz.origin.light)[o];
+const dv = s => dark() ? D.viz.diverging[s + "_dark"] : D.viz.diverging[s];
+const condName = ([p, l]) => p === "none" ? "Tanpa kehilangan" : `${PNAME[p]} · ${LNAME[l]}`;
+const condShort = ([p, l]) => p === "none" ? "L = 0" : `${{uniform:"Seragam", random:"Acak", ge:"GE"}[p]} ${{light:"R", medium:"S", heavy:"B"}[l]}`;
+const st = {cfgs:new Set(D.viz.configs.order),
+  cond:Math.max(0, D.conds.findIndex(c => c[0] === D.viz.rm2_default_condition[0] && c[1] === D.viz.rm2_default_condition[1]))};
+const cfgs = () => D.viz.configs.order.filter(c => st.cfgs.has(c) && D.configs_present.includes(c));
+const row = (c, [p, l]) => D.rows.find(r => r.config === c && r.pattern === p && r.level === l);
+document.getElementById("label").textContent = D.label;
+{ const r0 = D.rows.find(r => r.pattern === "none"); document.getElementById("ctot").textContent = r0 ? r0.C : "–"; }
+
+function initF() {
+  const fc = document.getElementById("f-cond");
+  D.conds.forEach((c, i) => fc.add(new Option(condName(c), i)));
+  fc.value = st.cond;
+  fc.onchange = () => { st.cond = +fc.value; render(); };
+  const fg = document.getElementById("f-cfg");
+  for (const c of D.viz.configs.order) {
+    const lab = document.createElement("label"); lab.className = "chk";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true; cb.disabled = !D.configs_present.includes(c);
+    cb.onchange = () => { cb.checked ? st.cfgs.add(c) : st.cfgs.delete(c); render(); };
+    const k = document.createElement("span"); k.className = "keydot"; k.dataset.cfg = c;
+    lab.append(cb, k, document.createTextNode(CN(c) + (D.configs_present.includes(c) ? "" : " (belum ada)")));
+    fg.appendChild(lab);
+  }
+}
+
+function dotPanel(svg, oy, title, key, dec, cs, W, ph, shareKeys) {
+  const m = {l:56, r:16, t:22};
+  const vals = D.conds.flatMap(cd => cs.flatMap(c => (shareKeys || [key]).map(k => (row(c, cd) || {})[k]))).filter(v => v != null);
+  if (!vals.length) return;
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const tk = niceTicks(lo, hi, 4), y = scale(tk[0], tk[tk.length - 1], oy + m.t + ph, oy + m.t);
+  txt(svg, m.l, oy + 14, title, {class:"val", "font-weight":600});
+  yAxis(svg, y, tk, m.l, W - m.r);
+  if (lo < 0) el("line", {x1:m.l, x2:W - m.r, y1:y(0), y2:y(0), stroke:"var(--axis)", "stroke-width":1}, svg);
+  const bw = (W - m.l - m.r) / D.conds.length;
+  D.conds.forEach((cd, i) => {
+    const x0 = m.l + i * bw, step = bw / (cs.length + 1);
+    cs.forEach((c, k) => {
+      const r = row(c, cd); if (!r || r[key] == null) return;
+      const x = x0 + step * (k + 1);
+      el("circle", {cx:x, cy:y(r[key]), r:4.5, fill:ccol(c), stroke:"var(--surface)", "stroke-width":2}, svg);
+    });
+    const hit = el("rect", {x:x0, y:oy + m.t, width:bw, height:ph, fill:"transparent"}, svg);
+    hoverable(hit, `${title} · ${condName(cd)}`, () => cs.map(c => [ccol(c), CN(c), (row(c, cd) || {})[key] == null ? "–" : (+(row(c, cd)[key])).toFixed(dec), true]));
+    if (i) el("line", {x1:x0, x2:x0, y1:oy + m.t, y2:oy + m.t + ph, stroke:"var(--grid)"}, svg);
+  });
+}
+function c1() {
+  const c = document.getElementById("c1"); c.replaceChildren(); const cs = cfgs();
+  legend("l1", cs.map(k => [ccol(k), CN(k)]), "dot");
+  const panels = [["IDF1 (lebih tinggi lebih baik)", "IDF1", 3], ["IDSW (lebih rendah lebih baik)", "IDSW", 0],
+    ["Frag", "Frag", 0], ["ΔC utama (proposal)", "dC", 0], ["ΔC sensitivitas: hitungan tertunda", "dC_deferred", 0]];
+  const W = 1080, ph = 150, H = panels.length * (ph + 40) + 30, svg = svgBox(c, W, H);
+  panels.forEach(([t, k, d], i) => dotPanel(svg, i * (ph + 40), t, k, d, cs, W, ph,
+    k.startsWith("dC") ? ["dC", "dC_deferred"] : null));   // both ΔC panels share one scale
+  const bw = (W - 72) / D.conds.length;
+  D.conds.forEach((cd, i) => txt(svg, 56 + (i + 0.5) * bw, H - 8, condShort(cd), {"text-anchor":"middle"}));
+  const rows = [];
+  for (const cd of D.conds) for (const k of cs) { const r = row(k, cd); if (r) rows.push([condName(cd), CN(k), r.IDF1.toFixed(3), r.IDSW.toFixed(1), r.Frag.toFixed(1), r.dC.toFixed(1), r.dC_deferred.toFixed(1), r.E_pct.toFixed(1), r.E_pct_deferred.toFixed(1)]); }
+  table(c, ["Kondisi", "Konfigurasi", "IDF1", "IDSW", "Frag", "ΔC utama", "ΔC tertunda", "E% utama", "E% tertunda"], rows);
+}
+function c2() {
+  const c = document.getElementById("c2"); c.replaceChildren(); const cs = cfgs(), cd = D.conds[st.cond];
+  const vals = cs.flatMap(k => { const r = row(k, cd); return r ? [r.dC, r.dC_deferred] : []; });
+  if (!vals.length) return empty(c, "Tidak ada data.");
+  const lim = Math.max(1, ...vals.map(Math.abs)), tk = niceTicks(-lim, lim, 6);
+  const W = 1080, pw = 520, bar = 20, gap = 10, m = {l:140, t:28}, H = m.t + cs.length * (bar + gap) + 30, svg = svgBox(c, W, H);
+  [["utama (proposal)", "dC", 0], ["sensitivitas: hitungan tertunda", "dC_deferred", pw + 20]].forEach(([title, key, ox]) => {
+    const x = scale(tk[0], tk[tk.length - 1], ox + m.l, ox + pw);
+    txt(svg, ox + m.l, 14, title, {class:"val", "font-weight":600});
+    for (const t of tk) { el("line", {x1:x(t), x2:x(t), y1:m.t, y2:H - 26, stroke: t === 0 ? "var(--axis)" : "var(--grid)"}, svg); txt(svg, x(t), H - 10, String(t), {"text-anchor":"middle"}); }
+    cs.forEach((k, i) => {
+      const r = row(k, cd); if (!r) return; const v = r[key], yy = m.t + i * (bar + gap);
+      if (key === "dC") txt(svg, ox + m.l - 8, yy + bar / 2 + 4, CN(k), {"text-anchor":"end"});
+      const x0 = x(Math.min(0, v)), w = Math.abs(x(v) - x(0));
+      const p = el("rect", {x:x0, y:yy, width:Math.max(w, 1), height:bar, rx:3, fill: v < 0 ? dv("under") : dv("over")}, svg);
+      hoverable(p, `${CN(k)} · ${title}`, () => [[null, "ΔC", v.toFixed(1)], [null, "E%", (key === "dC" ? r.E_pct : r.E_pct_deferred).toFixed(1) + "%"]]);
+      txt(svg, v < 0 ? x0 - 4 : x0 + w + 4, yy + bar / 2 + 4, (v > 0 ? "+" : "") + v.toFixed(1), {class:"val", "text-anchor": v < 0 ? "end" : "start"});
+    });
+  });
+}
+function c3() {
+  const c = document.getElementById("c3"); c.replaceChildren(); const cs = cfgs(), cd = D.conds[st.cond], O = D.viz.origin;
+  legend("l3", O.order.map(o => [ocol(o), O.names[o]]), "rect");
+  const key = {obs:"n_count_obs", fill_rec:"n_count_fill_reconnected", fill_never:"n_count_fill_never_reconnected"};
+  const rs = cs.map(k => row(k, cd)).filter(Boolean); if (!rs.length) return empty(c, "Tidak ada data.");
+  const mx = Math.max(...rs.map(r => r.C_hat), rs[0].C), tk = niceTicks(0, mx, 6);
+  const W = 1080, bar = 22, gap = 10, m = {l:140, r:60, t:10}, H = m.t + cs.length * (bar + gap) + 30, svg = svgBox(c, W, H);
+  const x = scale(0, tk[tk.length - 1], m.l, W - m.r);
+  for (const t of tk) { el("line", {x1:x(t), x2:x(t), y1:m.t, y2:H - 26, stroke:"var(--grid)"}, svg); txt(svg, x(t), H - 10, String(t), {"text-anchor":"middle"}); }
+  const rows = [];
+  cs.forEach((k, i) => {
+    const r = row(k, cd); if (!r) return; const yy = m.t + i * (bar + gap);
+    txt(svg, m.l - 8, yy + bar / 2 + 4, CN(k), {"text-anchor":"end"});
+    let acc = 0;
+    O.order.forEach(o => {
+      const v = r[key[o]]; if (v <= 0) return;
+      const p = el("rect", {x:x(acc) + (acc > 0 ? 1 : 0), y:yy, width:Math.max(x(acc + v) - x(acc) - (acc > 0 ? 2 : 1), 0.5), height:bar, fill:ocol(o)}, svg);
+      hoverable(p, CN(k), () => O.order.map(q => [ocol(q), O.names[q], r[key[q]].toFixed(1)]).concat([[null, "Ĉ utama", r.C_hat.toFixed(1)], [null, "Ĉ tertunda", r.C_hat_deferred.toFixed(1)], [null, "C (GT)", String(r.C)]]));
+      acc += v;
+    });
+    txt(svg, x(acc) + 6, yy + bar / 2 + 4, `Ĉ ${r.C_hat.toFixed(0)} · tertunda ${r.C_hat_deferred.toFixed(0)}`, {class:"val"});
+    rows.push([CN(k), r.n_count_obs.toFixed(1), r.n_count_fill_reconnected.toFixed(1), r.n_count_fill_never_reconnected.toFixed(1), r.C_hat.toFixed(1), r.C_hat_deferred.toFixed(1), r.C]);
+  });
+  const xc = x(rs[0].C);
+  el("line", {x1:xc, x2:xc, y1:m.t - 4, y2:H - 26, stroke:"var(--text)", "stroke-width":1.5, "stroke-dasharray":"4 3"}, svg);
+  txt(svg, xc + 4, H - 28, `C = ${rs[0].C}`, {class:"val"});
+  table(c, ["Konfigurasi", "Observasi", "Isian tersambung", "Isian tidak tersambung", "Ĉ utama", "Ĉ tertunda", "C"], rows);
+}
+function render() {
+  document.querySelectorAll("#f-cfg .keydot").forEach(k => k.style.background = ccol(k.dataset.cfg));
+  c1(); c2(); c3();
+}
+initF(); render();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+</script>
+</body>
+</html>
