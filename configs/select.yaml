@@ -1,7 +1,19 @@
-# Model-selection rule, fixed before seeing any result (brief §6). Used from Phase E.
+# Model-selection rule, fixed before seeing any neural result (brief §6; researcher, 2026-12-08).
 split: val
-metric: ade_n
+metric: ade_n            # ADE_n on RM1 validation gaps, common gap set, as deployed (k+1 > F -> KF fallback_F)
 aggregation: [median_per_sequence, mean_over_seeds, mean_over_sequences_and_conditions]
 common_gap_set:
   min_history: 75
   max_k_plus_1: 75
+# Selection per model family: LSTM over H x F, T-LSTM over H x F x g.
+families: [lstm, tlstm]
+tie_rule:
+  # If the H75/F75 run is within rel_tol of the family's best run, choose H75/F75 (proposal setting).
+  # relative difference = (ADE_n(H75/F75) - ADE_n(best)) / ADE_n(best).
+  # T-LSTM: the H75/F75 reference is the better-scoring g at H75/F75.
+  reference: {H: 75, F: 75}
+  rel_tol: 0.01
+# Coverage reported per H (not used for selection):
+#   gaps: share of RM1 validation gaps (k+1 <= 75, any age) whose track age at t_l is >= H
+#   crossings: share of GT counting-line crossings (validation) with track age >= H
+coverage_H: [25, 50, 75]
