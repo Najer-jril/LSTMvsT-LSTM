@@ -91,3 +91,22 @@ def test_planned_runs_order_and_status(tmp_path):
     assert {r["g"] for r in runs[9:18]} == {"log"} and {r["g"] for r in runs[18:]} == {"inv"}
     rows = collect(tmp_path, mc)
     assert {r["state"] for r in rows} == {"pending"}
+
+
+def test_collect_histories_and_stop_reason(tmp_path):
+    import json
+    import pandas as pd
+    from tatrack.train.collect import collect
+    for name, n, early in (("lstm_H25_F25", 12, True), ("tlstm_log_H75_F25", 100, False)):
+        d = tmp_path / name
+        d.mkdir()
+        ade = [10.0 - 0.1 * e for e in range(n)]
+        pd.DataFrame({"epoch": range(1, n + 1), "train_mse": 1.0, "val_mse": 1.0, "val_ade_px": ade,
+                      "sec": 2.0}).to_csv(d / "history.csv", index=False)
+        (d / "status.json").write_text(json.dumps({"early_stopped": early}))
+    (tmp_path / "launcher.json").write_text("{}")
+    h, s = collect(tmp_path, 100)
+    assert len(h) == 112 and set(s["run"]) == {"lstm_H25_F25", "tlstm_log_H75_F25"}
+    r = s.set_index("run")
+    assert r.loc["lstm_H25_F25", "stop"] == "early_stop" and r.loc["tlstm_log_H75_F25", "stop"] == "max_epochs"
+    assert r.loc["tlstm_log_H75_F25", "best_epoch"] == 100 and r.loc["tlstm_log_H75_F25", "g"] == "log"
