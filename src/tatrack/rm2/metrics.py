@@ -100,3 +100,44 @@ def add_deferred(r):
             r["n_count_obs"] = r["C_hat"] - r["n_count_fill"]
             r["n_count_fill_reconnected"] = r["n_count_fill"] - r["n_count_fill_never_reconnected"]
     return r
+
+
+def id_switch_events(outputs: np.ndarray, gt: dict, eval_frames: list[int], regions: np.ndarray,
+                     threshold: float, drop_ignored: bool) -> list[dict]:
+    """Frame-level ID switches as in TrackEval CLEAR: GT-tracker matching per frame (Hungarian on IoU,
+    previous matches preferred), a switch when a GT id is matched to a different tracker id than at its
+    last match. Returns [{frame, gt_id, old_id, new_id}]; len() equals CLEAR IDSW."""
+    from scipy.optimize import linear_sum_assignment
+    by_f = {}
+    for r in outputs:
+        by_f.setdefault(int(r[0]), []).append(r)
+    prev_match: dict[int, int] = {}       # gt id -> tracker id at the previous frame (if matched)
+    last_match: dict[int, int] = {}       # gt id -> tracker id at its last match
+    events = []
+    for f in eval_frames:
+        gi, gb, gign = gt.get(f, (np.zeros(0, int), np.zeros((0, 4)), np.zeros(0, bool)))
+        keep = ~gign if drop_ignored else np.ones(len(gi), bool)
+        gi, gb = gi[keep], gb[keep]
+        tr = np.array(by_f.get(f, []), dtype=float).reshape(-1, 6)
+        if drop_ignored and len(tr):
+            c = (tr[:, 2:4] + tr[:, 4:6]) / 2
+            tr = tr[~in_regions(c[:, 0], c[:, 1], regions)]
+        cur = {}
+        if len(gi) and len(tr):
+            sim = iou(gb, tr[:, 2:6])
+            tids = tr[:, 1].astype(int)
+            score = sim.copy()
+            for a, g in enumerate(gi):
+                if int(g) in prev_match:
+                    score[a, tids == prev_match[int(g)]] += 1000.0
+            score[sim < threshold - np.finfo(float).eps] = 0
+            rows, cols = linear_sum_assignment(-score)
+            for a, b in zip(rows, cols):
+                if sim[a, b] >= threshold - np.finfo(float).eps:
+                    cur[int(gi[a])] = int(tids[b])
+        for g, t in cur.items():
+            if g in last_match and last_match[g] != t:
+                events.append({"frame": f, "gt_id": g, "old_id": last_match[g], "new_id": t})
+            last_match[g] = t
+        prev_match = cur
+    return events

@@ -267,3 +267,29 @@ def test_prototype_panel_rule():
     rule2 = {**rule, "tie_idf1": 0.02}
     r2 = choose(s, rule2)
     assert r2["config"] == "tlstm" and r2["tie_break_applied"]           # tie -> smaller IDSW total
+
+
+def test_id_switch_events_match_trackeval_idsw(data_cfg, dataset_available):
+    """Switch events used for the video labels must count exactly the TrackEval CLEAR IDSW."""
+    from tatrack.data.frames import annotated_blocks
+    from tatrack.rm1.evaluate import load_split
+    from tatrack.rm2.metrics import gt_by_frame, id_switch_events, tracking_metrics
+    from tatrack.sim.mask import make_mask
+    from tatrack.track.detect import load_detections
+    from tatrack.data.xml_reader import read_sequence
+    from tatrack.data.split import xml_path
+    det = load_config("configs/detector.yaml")
+    sim = load_config("configs/sim.yaml")
+    for name in ("MVI_39861", "MVI_20012"):
+        seq = read_sequence(xml_path(data_cfg, name), flag_rule="center_inside", drop_flagged=False)
+        sd = next(s for s in load_split(data_cfg, "val") if s.name == name)
+        mask = make_mask(sim, name, sd.T, "ge", "heavy", 0)
+        blocks = annotated_blocks(seq, data_cfg["frame_coverage"])
+        res = run_sequence(load_detections(det, name), mask, sd.first, blocks, 250.0, seq.ignored_regions,
+                           config="default", track_cfg=TC, kf_consts=KC, kf_q=1.0)
+        frames = [f for a, b in blocks for f in range(a, b + 1) if mask[f - sd.first]]
+        gt = gt_by_frame(seq.segments)
+        m = tracking_metrics(res.outputs, gt, frames, seq.ignored_regions, 0.5, True)
+        ev = id_switch_events(res.outputs, gt, frames, seq.ignored_regions, 0.5, True)
+        assert len(ev) == m["IDSW"] and m["IDSW"] > 0
+        assert all(e["old_id"] != e["new_id"] for e in ev)
