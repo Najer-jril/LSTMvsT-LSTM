@@ -1,0 +1,21 @@
+# Selected on VALIDATION only (brief §6). Written by tatrack.rm1.select; do not edit.
+# Commit this file and copy it to Drive.
+metric: ade_n
+split: val
+cv:
+  w: 2
+  ade_n: 0.006377923582128421
+kf:
+  q_scale: 1024.0
+  ade_n: 0.01811551406923992
+interp_reference:
+  ade_n: 0.001982167047812746
+notes:
+- LSTM/T-LSTM belum dievaluasi (menunggu pelatihan)
+coverage:
+  25:
+    crossings_pct: 71.09207708779442
+  50:
+    crossings_pct: 40.47109207708779
+  75:
+    crossings_pct: 26.12419700214133

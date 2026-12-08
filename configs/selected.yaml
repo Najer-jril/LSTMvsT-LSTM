@@ -11,11 +11,37 @@ kf:
 interp_reference:
   ade_n: 0.001982167047812746
 notes:
-- LSTM/T-LSTM belum dievaluasi (menunggu pelatihan)
+- 'tlstm: seleksi atas 9/18 run (9 belum ada; g yang dievaluasi: log)'
+lstm:
+  best_run: lstm_H25_F25
+  best_ade_n: 0.017967205770359283
+  reference_run: lstm_H75_F75
+  reference_ade_n: 0.10994984756155912
+  rel_diff: 5.119473944186954
+  run: lstm_H25_F25
+  H: 25
+  F: 25
+  ade_n: 0.017967205770359283
+  tie_rule_applied: false
+tlstm:
+  best_run: tlstm_log_H25_F25
+  best_ade_n: 0.019628314302332108
+  reference_run: tlstm_log_H75_F75
+  reference_ade_n: 0.1124321127085676
+  rel_diff: 4.72805748760652
+  run: tlstm_log_H25_F25
+  H: 25
+  F: 25
+  ade_n: 0.019628314302332108
+  tie_rule_applied: false
+  g: log
 coverage:
   25:
+    gaps_pct: 78.79537107809324
     crossings_pct: 71.09207708779442
   50:
+    gaps_pct: 59.73998434033668
     crossings_pct: 40.47109207708779
   75:
+    gaps_pct: 45.16601107361906
     crossings_pct: 26.12419700214133
