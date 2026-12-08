@@ -66,7 +66,8 @@ th:first-child,td:first-child{text-align:left}
 <section class="card"><h2>1. Papan skor per kondisi</h2><p class="desc">Panel ΔC utama dan tertunda memakai skala yang sama. Nilai per sekuens dirata-rata atas seed; IDF1 = rata-rata 10 sekuens; IDSW, Frag, ΔC = jumlah atas 10 sekuens. ΔC = Ĉ − C (C = jumlah kendaraan GT yang melintasi garis hitung, total <span id="ctot"></span>).</p><div class="legend" id="l1"></div><div id="c1"></div></section>
 <section class="card"><h2>2. ΔC bertanda: kurang hitung vs lebih hitung</h2><p class="desc">Kiri: utama (proposal). Kanan: sensitivitas, hitungan tertunda. Biru = kurang hitung, merah = lebih hitung.</p><div id="c2"></div></section>
 <section class="card"><h2>3. Asal hitungan</h2><p class="desc">Panjang batang = Ĉ utama. Tanpa segmen "isian (tidak tersambung)" = Ĉ hitungan tertunda. Garis vertikal = C (GT).</p><div class="legend" id="l3"></div><div id="c3"></div></section>
-<section class="card"><h2>4. IDSW menurut panjang celah k</h2><div class="empty">Menyusul.</div></section>
+<section class="card"><h2>4. Siapa yang memprediksi posisi</h2><p class="desc">Proporsi prediksi posisi di tracker (satu prediksi = satu track pada satu frame yang diterima, termasuk track lost) yang dibuat model, cadangan KF karena umur track &lt; H (fallback_H), atau cadangan KF karena langkah sejak observasi terakhir &gt; F (fallback_F). Hanya konfigurasi dengan model gerak. Kondisi mengikuti pilihan di atas.</p><div class="legend" id="l4"></div><div id="c4"></div></section>
+<section class="card"><h2>5. IDSW menurut panjang celah k</h2><div class="empty">Menyusul.</div></section>
 </div>
 <div class="tip" id="tip"></div>
 </div>
@@ -269,9 +270,32 @@ function c3() {
   txt(svg, xc + 4, H - 28, `C = ${rs[0].C}`, {class:"val"});
   table(c, ["Konfigurasi", "Observasi", "Isian tersambung", "Isian tidak tersambung", "Ĉ utama", "Ĉ tertunda", "C"], rows);
 }
+function c4() {
+  const c = document.getElementById("c4"); c.replaceChildren(); const cd = D.conds[st.cond];
+  const H = D.viz.handlers, hc = h => (dark() ? H.dark : H.light)[h];
+  legend("l4", H.order.map(h => [hc(h), H.names[h]]), "rect");
+  const cs = cfgs().filter(k => ["cv", "lstm", "tlstm"].includes(k) && row(k, cd) && row(k, cd).pct_model != null);
+  if (!cs.length) return empty(c, "Belum ada konfigurasi dengan model gerak.");
+  const W = 1080, bar = 22, gap = 10, m = {l:140, r:20, t:10}, Hh = m.t + cs.length * (bar + gap) + 30, svg = svgBox(c, W, Hh);
+  const x = scale(0, 100, m.l, W - m.r);
+  [0, 25, 50, 75, 100].forEach(t => { el("line", {x1:x(t), x2:x(t), y1:m.t, y2:Hh - 26, stroke:"var(--grid)"}, svg); txt(svg, x(t), Hh - 10, t + "%", {"text-anchor":"middle"}); });
+  cs.forEach((k, i) => {
+    const r = row(k, cd), yy = m.t + i * (bar + gap); let acc = 0;
+    txt(svg, m.l - 8, yy + bar / 2 + 4, CN(k), {"text-anchor":"end"});
+    H.order.forEach(h => {
+      const v = r["pct_" + h]; if (!v) return;
+      const p = el("rect", {x:x(acc) + (acc > 0 ? 1 : 0), y:yy, width:Math.max(x(acc + v) - x(acc) - (acc > 0 ? 2 : 1), 0.5), height:bar, fill:hc(h)}, svg);
+      hoverable(p, CN(k), () => H.order.map(q => [hc(q), H.names[q], (r["pct_" + q] || 0).toFixed(1) + "%"]));
+      acc += v;
+    });
+  });
+  const rows = [];
+  for (const cdx of D.conds) for (const k of ["cv", "lstm", "tlstm"]) { const r = row(k, cdx); if (r && r.pct_model != null) rows.push([condName(cdx), CN(k), r.pct_model.toFixed(1) + "%", r.pct_fallback_H.toFixed(1) + "%", r.pct_fallback_F.toFixed(1) + "%"]); }
+  table(c, ["Kondisi", "Konfigurasi", "Model", "fallback_H", "fallback_F"], rows);
+}
 function render() {
   document.querySelectorAll("#f-cfg .keydot").forEach(k => k.style.background = ccol(k.dataset.cfg));
-  c1(); c2(); c3();
+  c1(); c2(); c3(); c4();
 }
 initF(); render();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);

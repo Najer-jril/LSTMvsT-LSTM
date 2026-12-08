@@ -20,17 +20,23 @@ from tatrack.rm2.metrics import add_deferred
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "viz" / "rm2_report.html"
 SUM_COLS = ["IDSW", "Frag", "dC", "dC_deferred", "C", "C_hat", "C_hat_deferred",
-            "n_count_obs", "n_count_fill_reconnected", "n_count_fill_never_reconnected"]
+            "n_count_obs", "n_count_fill_reconnected", "n_count_fill_never_reconnected",
+            "pred_model", "pred_fallback_H", "pred_fallback_F", "pred_kf"]
 MEAN_COLS = ["IDF1", "MOTA", "E_pct", "E_pct_deferred"]
 
 
 def aggregate(df: pd.DataFrame) -> pd.DataFrame:
     """Mean over seeds per sequence, then sum (counts, switches) or mean (rates) over sequences."""
     df = add_deferred(df.copy())
+    for c in ("pred_model", "pred_fallback_H", "pred_fallback_F", "pred_kf"):
+        df[c] = df[c].fillna(0) if c in df else 0
     per_seq = df.groupby(["config", "pattern", "level", "seq"], as_index=False)[SUM_COLS + MEAN_COLS].mean()
     g = per_seq.groupby(["config", "pattern", "level"])
-    out = pd.concat([g[SUM_COLS].sum(), g[MEAN_COLS].mean(), g.size().rename("n_seq")], axis=1)
-    return out.reset_index()
+    out = pd.concat([g[SUM_COLS].sum(), g[MEAN_COLS].mean(), g.size().rename("n_seq")], axis=1).reset_index()
+    tot = out[["pred_model", "pred_fallback_H", "pred_fallback_F"]].sum(axis=1)
+    for c in ("model", "fallback_H", "fallback_F"):
+        out[f"pct_{c}"] = (100.0 * out[f"pred_{c}"] / tot).where(tot > 0)
+    return out
 
 
 def main(argv=None) -> None:
