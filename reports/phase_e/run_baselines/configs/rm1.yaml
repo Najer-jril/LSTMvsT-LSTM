@@ -1,0 +1,32 @@
+# RM1 gap evaluation (proposal §3.5.1, brief §6).
+split: val
+# Common gap set for every candidate and model:
+#   track age at t_l (frames since first received observation, inclusive) >= min_age
+#   and k + 1 <= max_k_plus_1.
+common_gap_set:
+  min_age: 75
+  max_k_plus_1: 75
+# Gap label: "linear" when all GT second differences over frames t_l .. t_l+k are within tol.
+linear_label:
+  accel_zero_tol_px: 0.05
+k_bins: [[1, 2], [3, 9], [10, 25], [26, null]]
+neural_batch_size: 2048
+# Report (Phase E): per-gap pass for the selected models and the trajectory gallery.
+report:
+  label: "Validasi — hasil awal"
+  # Interval across sequences on the scoreboard: interquartile range of the 10 sequence values.
+  interval_quantiles: [0.25, 0.75]
+gallery:
+  # Examples are taken from this condition (long gaps exist only under GE).
+  pattern: ge
+  level: heavy
+  seed: 0
+  short_gap_max_k: 2
+  long_gap_min_k: 25
+  stopped_max_disp_h: 0.1      # GT displacement over the gap < 0.1 x box height
+  straight_min_disp_h: 1.0     # linear gap with displacement >= 1 x box height
+  straight_min_k: 5
+  turn_lookback_frames: 5      # GT heading before the gap: t_l - 5 .. t_l
+  crop_margin_px: 60
+  history_frames_shown: 40
+  jpeg_quality: 85
