@@ -1,28 +1,46 @@
-# Motion models (Table 3.8, Eq. 3.3). Used from Phase C.
+# Motion models (Table 3.8, Eq. 3.3).
 grid:
   H: [25, 50, 75]
   F: [25, 50, 75]
-window_stride: 5
+window_stride: 5            # training windows and sigma_n
+kinds: [lstm, tlstm]
 lstm:
   encoder_layers: 2
   hidden: 64
-  decoder: lstmcell_linear_residual
-  tlstm_g: [log, inv]
+  tlstm_g: [log, inv]       # g(k) = 1/ln(e+k) or 1/(k+1)
 train:
   loss: mse
-  optimizer: adam
   lr: 1.0e-3
   batch_size: 256
   max_epochs: 100
   early_stop_patience: 10
   grad_clip: 1.0
   seed: 42
+  val_mask_seed: 7          # validation augmentation mask drawn once, reused every epoch
+  device: auto              # cuda > mps > cpu
 augment:
-  p_random: 0.5          # 50:50 random vs Gilbert-Elliott
+  p_random: 0.5             # 50:50 random vs Gilbert-Elliott
   random_p_miss: [0.0, 0.5]
   ge_L: [0.0, 0.5]
   ge_burst_mean: [1.0, 15.0]
-  keep_first_last_history: true
+  # first and last history frames are never dropped
+overfit_check:
+  H: [25, 75]
+  F: [25, 75]
+  batch_size: 64
+  steps: 600
+  lr: 3.0e-3
+  seed: 0
+  max_final_ratio: 0.02     # final loss <= ratio * initial loss
+launch:
+  # Launch order on Colab: 9 LSTM, then 9 T-LSTM-log, then 9 T-LSTM-inv (each over the H x F grid).
+  order: [lstm, tlstm_log, tlstm_inv]
+  poll_seconds: 30
+speed_test:
+  variants: [lstm, tlstm_log, tlstm_inv]
+  H: 75
+  F: 75
+  epochs: 2
 cv:
   w_grid: [2, 3, 5, 10, 15, 25, 50, 75]
 kf:
