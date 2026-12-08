@@ -209,7 +209,7 @@ def test_select_picks_minimum_and_notes_missing_runs(tmp_path):
            [("lstm_H25_F25", 0.25), ("lstm_H75_F75", 0.15), ("tlstm_log_H50_F25", 0.12)]]
     pd.DataFrame(neu).to_csv(tmp_path / "rm1_neural.csv", index=False)
     mc = load_config("configs/motion.yaml")
-    sel = select(tmp_path, {"metric": "ade_n", "split": "val"}, mc)
+    sel = select(tmp_path, load_config("configs/select.yaml"), mc)
     assert sel["cv"]["w"] == 5 and sel["kf"]["q_scale"] == 4.0
     assert sel["lstm"]["run"] == "lstm_H75_F75"
     assert (sel["tlstm"]["H"], sel["tlstm"]["F"], sel["tlstm"]["g"]) == (50, 25, "log")
@@ -255,5 +255,43 @@ def test_neural_stage_end_to_end(data_cfg, dataset_available, tmp_path):
     key = {"pattern": "ge", "level": "heavy", "seq": "x", "seed": 0}
     pd.DataFrame([{**key, "cand": c, "ade_n": 1.0} for c in ("cv_w2", "kf_q1024", "interp")]).to_csv(
         res / "rm1_baselines.csv", index=False)
-    sel = select(res, {"metric": "ade_n", "split": "val"}, mc)
+    sel = select(res, load_config("configs/select.yaml"), mc)
     assert sel["lstm"]["run"] == "lstm_H25_F25" and sel["tlstm"]["g"] == "log"
+
+
+
+@pytest.mark.parametrize("ref_ade,expect", [(0.1009, "lstm_H75_F75"), (0.1010, "lstm_H25_F25"), (0.102, "lstm_H25_F25")])
+def test_tie_rule_prefers_h75f75_within_one_percent(ref_ade, expect):
+    import pandas as pd
+    from tatrack.rm1.select import RUN_RE, pick_family
+    df = pd.DataFrame({"cand": ["lstm_H25_F25", "lstm_H50_F50", "lstm_H75_F75"], "ade_n": [0.100, 0.105, ref_ade]})
+    df = pd.concat([df, df["cand"].str.extract(RUN_RE)], axis=1)
+    e = pick_family(df, "ade_n", load_config("configs/select.yaml")["tie_rule"])
+    assert e["run"] == expect and e["best_run"] == "lstm_H25_F25"
+    assert e["tie_rule_applied"] == (expect == "lstm_H75_F75")
+    assert e["rel_diff"] == pytest.approx((ref_ade - 0.1) / 0.1)
+
+
+def test_tie_rule_tlstm_reference_is_better_g_at_h75f75():
+    import pandas as pd
+    from tatrack.rm1.select import RUN_RE, pick_family
+    df = pd.DataFrame({"cand": ["tlstm_log_H25_F50", "tlstm_log_H75_F75", "tlstm_inv_H75_F75"],
+                       "ade_n": [0.200, 0.210, 0.2015]})
+    df = pd.concat([df, df["cand"].str.extract(RUN_RE)], axis=1)
+    e = pick_family(df, "ade_n", load_config("configs/select.yaml")["tie_rule"])
+    assert e["reference_run"] == "tlstm_inv_H75_F75" and e["run"] == "tlstm_inv_H75_F75" and e["g"] == "inv"
+
+
+def test_coverage_from_handlers_and_stats(tmp_path):
+    import json as _json
+    import pandas as pd
+    from tatrack.rm1.select import coverage
+    key = {"pattern": "ge", "level": "heavy", "seq": "s", "seed": 0}
+    pd.DataFrame([{**key, "cand": "lstm_H25_F25", "model": 8, "fallback_H": 2, "fallback_F": 0},
+                  {**key, "cand": "lstm_H75_F25", "model": 3, "fallback_H": 6, "fallback_F": 1}]).to_csv(
+        tmp_path / "rm1_handlers.csv", index=False)
+    st = tmp_path / "s.json"
+    st.write_text(_json.dumps({"val": {"count_line_age": {"pct_age_below": {"25": 30.0, "75": 70.0}}}}))
+    cov = coverage(tmp_path, {"coverage_H": [25, 75]}, st)
+    assert cov[25] == {"gaps_pct": pytest.approx(80.0), "crossings_pct": pytest.approx(70.0)}
+    assert cov[75] == {"gaps_pct": pytest.approx(40.0), "crossings_pct": pytest.approx(30.0)}

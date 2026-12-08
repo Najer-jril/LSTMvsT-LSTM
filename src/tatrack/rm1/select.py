@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -34,7 +35,51 @@ def _best(scores: pd.DataFrame, pattern: str, metric: str) -> pd.Series:
     return sub.sort_values(metric).iloc[0]
 
 
-def select(results: Path, sel_cfg: dict, motion_cfg: dict) -> dict:
+def pick_family(sub: pd.DataFrame, metric: str, tie: dict) -> dict:
+    """Best run of one family, then the tie rule: H75/F75 wins if within rel_tol of the best."""
+    sub = sub.sort_values(metric)
+    best = sub.iloc[0]
+    ref = sub[(sub["H"].astype(int) == tie["reference"]["H"]) & (sub["F"].astype(int) == tie["reference"]["F"])]
+    out = {"best_run": best["cand"], f"best_{metric}": float(best[metric])}
+    chosen, applied = best, False
+    if len(ref):
+        r = ref.iloc[0]                       # sorted: the better g at H75/F75 for T-LSTM
+        rel = (float(r[metric]) - float(best[metric])) / float(best[metric])
+        out.update({"reference_run": r["cand"], f"reference_{metric}": float(r[metric]), "rel_diff": rel})
+        if r["cand"] != best["cand"] and rel < tie["rel_tol"]:
+            chosen, applied = r, True
+    else:
+        out["reference_run"] = None
+    out.update({"run": chosen["cand"], "H": int(chosen["H"]), "F": int(chosen["F"]),
+                metric: float(chosen[metric]), "tie_rule_applied": applied})
+    if isinstance(chosen.get("g"), str):
+        out["g"] = chosen["g"]
+    return out
+
+
+def coverage(results: Path, sel_cfg: dict, stats_path: Path) -> dict:
+    """Per H: % RM1 val gaps (k+1 <= 75, any age) with age >= H; % GT line crossings with age >= H."""
+    out = {}
+    hf = results / "rm1_handlers.csv"
+    hd = pd.read_csv(hf) if hf.exists() else None
+    if hd is not None:
+        hd = pd.concat([hd, hd["cand"].str.extract(RUN_RE)], axis=1)
+    stats = json.loads(stats_path.read_text())["val"]["count_line_age"] if stats_path.exists() else None
+    for H in sel_cfg["coverage_H"]:
+        row = {}
+        if hd is not None and (hd["H"].astype(int) == H).any():
+            first = hd[hd["H"].astype(int) == H]["cand"].iloc[0]       # identical for every run with this H
+            d = hd[hd["cand"] == first]
+            tot = d[["model", "fallback_H", "fallback_F"]].to_numpy().sum()
+            row["gaps_pct"] = float(100.0 * (1 - d["fallback_H"].sum() / tot)) if tot else None
+        if stats and str(H) in stats["pct_age_below"]:
+            row["crossings_pct"] = float(100.0 - stats["pct_age_below"][str(H)])
+        out[H] = row
+    return out
+
+
+def select(results: Path, sel_cfg: dict, motion_cfg: dict,
+           stats_path: Path | None = None) -> dict:
     metric = sel_cfg["metric"]
     base = pd.read_csv(results / "rm1_baselines.csv")
     scores = aggregate(base, metric)
@@ -53,16 +98,12 @@ def select(results: Path, sel_cfg: dict, motion_cfg: dict) -> dict:
         ns = aggregate(pd.read_csv(nf), metric)
         parsed = ns["cand"].str.extract(RUN_RE)
         ns = pd.concat([ns, parsed], axis=1)
-        for kind in ("lstm", "tlstm"):
+        for kind in sel_cfg.get("families", ["lstm", "tlstm"]):
             sub = ns[ns["kind"] == kind]
             if sub.empty:
                 out["notes"].append(f"{kind}: belum ada run yang dievaluasi")
                 continue
-            b = sub.sort_values(metric).iloc[0]
-            entry = {"run": b["cand"], "H": int(b["H"]), "F": int(b["F"]), metric: float(b[metric])}
-            if kind == "tlstm":
-                entry["g"] = b["g"]
-            out[kind] = entry
+            out[kind] = pick_family(sub, metric, sel_cfg["tie_rule"])
             expected = len(grid["H"]) * len(grid["F"]) * (
                 len(motion_cfg["lstm"]["tlstm_g"]) if kind == "tlstm" else 1)
             if len(sub) < expected:
@@ -73,6 +114,8 @@ def select(results: Path, sel_cfg: dict, motion_cfg: dict) -> dict:
         scores = pd.concat([scores, ns[["cand", metric, "n_cells"]]])
     else:
         out["notes"].append("LSTM/T-LSTM belum dievaluasi (menunggu pelatihan)")
+    if "coverage_H" in sel_cfg:
+        out["coverage"] = coverage(results, sel_cfg, stats_path or resolve("reports/phase_a/data_stats.json"))
     scores.sort_values(metric).to_csv(results / "selection_scores.csv", index=False)
     return out
 
