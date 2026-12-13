@@ -61,6 +61,30 @@ def heatmap(neural: pd.DataFrame) -> list[dict]:
     return out
 
 
+def hf_compare(neural: pd.DataFrame) -> list[dict]:
+    """Per (H, F): mean ADE_n per variant (seed mean per pattern/level/seq, then mean, as select.py),
+    relative difference vs LSTM and paired win rate over the pattern x level x seq cells."""
+    cell = neural.groupby(["cand", "pattern", "level", "seq"])["ade_n"].mean().unstack("cand")
+    out = []
+    for c in cell.columns:
+        m = RUN_RE.match(c)
+        if not m or m["kind"] != "lstm":
+            continue
+        H, F = int(m["H"]), int(m["F"])
+        L = cell[c].dropna()
+        row = {"H": H, "F": F, "n_cells": int(len(L)), "lstm": _f(L.mean())}
+        for g in ("log", "inv"):
+            t = f"tlstm_{g}_H{H}_F{F}"
+            if t not in cell:
+                continue
+            pair = pd.concat([L, cell[t]], axis=1, join="inner").dropna()
+            row[g] = _f(pair[t].mean())
+            row[f"{g}_rel"] = _f(pair[t].mean() / pair[c].mean() - 1)
+            row[f"{g}_win"] = _f((pair[t] < pair[c]).mean())
+        out.append(row)
+    return sorted(out, key=lambda r: (r["H"], r["F"]))
+
+
 def handlers(hd: pd.DataFrame) -> list[dict]:
     s = hd.groupby(["cand", "pattern", "level"])[["model", "fallback_H", "fallback_F"]].sum().reset_index()
     return [{"run": r.cand, "pattern": r.pattern, "level": r.level, "model": int(r.model),
@@ -83,10 +107,12 @@ def build(results: Path, rm1_cfg: dict, sim_cfg: dict, viz: dict, selected: dict
         "linear": by_group(pg[pg["lab"] != "na"], "lab"),
         "steps": pd.read_csv(results / "rm1_steps.csv").to_dict("records"),
         "gallery": json.loads((results / "rm1_gallery.json").read_text()),
-        "heatmap": [], "handlers": [],
+        "heatmap": [], "handlers": [], "hf": [],
     }
     if (results / "rm1_neural.csv").exists():
-        data["heatmap"] = heatmap(pd.read_csv(results / "rm1_neural.csv"))
+        nd = pd.read_csv(results / "rm1_neural.csv")
+        data["heatmap"] = heatmap(nd)
+        data["hf"] = hf_compare(nd)
     if (results / "rm1_handlers.csv").exists():
         data["handlers"] = handlers(pd.read_csv(results / "rm1_handlers.csv"))
     data["training"], data["training_summary"] = [], []

@@ -77,6 +77,14 @@ details.gloss li{margin:2px 0}
 .spec td:first-child,.spec th:first-child{text-align:left}
 .spec.l td,.spec.l th{text-align:left}
 h2.sec{font-size:19px;margin:32px 0 2px}
+.hf td.good{background:#e3f3ea;color:#145c34;font-weight:600}
+.hf td.bad{background:#fbe9e7;color:#8a2a1c}
+.hf td.mix{background:#fff6dc;color:#6b4e00}
+.hf tr.grp td{background:var(--page);color:var(--text2);font-weight:600;text-align:left;font-size:12px;letter-spacing:.03em}
+.hf td small{color:var(--text2);font-weight:400}
+.concl{border-left:3px solid #3a7bd5;background:#f3f7fd;padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;margin:0 0 12px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:12px}
+.cols2 h3{font-size:14px;margin:0 0 4px}
 .inp{font-size:13px;color:var(--text2);margin:0 0 8px}
 details.opt{margin:16px 0}
 details.opt > summary{font-size:15px;font-weight:600;color:var(--text)}
@@ -135,6 +143,26 @@ details.opt > summary{font-size:15px;font-weight:600;color:var(--text)}
 <section class="card"><h2>2.2 Papan skor ADE<sub>n</sub> per kondisi</h2><div class="kunci"><b>Hint</b><span>↓ lebih akurat</span><span>garis tegak = kuartil 1–3 antar-sekuens</span><span>garis putus = interpolasi linear (offline)</span></div><div class="legend" id="l2"></div><div id="c2"></div></section>
 <section class="card"><h2>2.3 ADE<sub>n</sub> vs panjang gap k</h2><div class="kunci"><b>Hint</b><span>↓ lebih akurat</span><span>n = jumlah gap per bin</span></div><div class="legend" id="l3"></div><div id="c3"></div></section>
 <section class="card"><h2>2.4 Gap linear vs gap belok</h2><div class="kunci"><b>Hint</b><span>ground truth sebagian diinterpolasi linear</span><span>gap belok = uji lebih adil</span><span>↓ lebih akurat</span></div><div class="legend" id="l7"></div><div id="c7"></div></section>
+<section class="card"><h2>2.5 LSTM vs T-LSTM per konfigurasi H × F (pilot)</h2>
+<div class="kunci"><b>Hint</b><span>semua kondisi, tidak ikut filter</span><span>% = selisih ADE<sub>n</sub> T-LSTM terhadap LSTM, negatif = T-LSTM lebih baik</span><span>(…) = win rate berpasangan atas sel pola × tingkat × sekuens</span></div>
+<div class="concl" id="hfconcl"></div>
+<div style="overflow-x:auto"><table class="spec hf" id="hftab"></table></div>
+<ul class="pts"><li>Hijau = T-LSTM lebih baik menurut rata-rata <b>dan</b> win rate ≥ 75%. Merah = lebih buruk dan win rate ≤ 25%. Kuning = rata-rata dan win rate tidak sejalan.</li><li>Bandingkan hanya dalam satu baris: celah dengan k + 1 &gt; F diisi KF fallback, jadi porsi model berbeda antar-F.</li></ul>
+<div class="cols2">
+<div><h3>Temuan</h3><ul class="pts" id="hffind"></ul></div>
+<div><h3>Jangan disimpulkan dari tabel ini</h3><ul class="pts">
+<li>Rata-rata ADE<sub>n</sub> lintas sel: nilai F75 ≈ 5× F25, jadi didominasi baris F75. Pakai selisih relatif.</li>
+<li>"Jumlah menang" tanpa uji statistik: selisih &lt; 1% tetap terhitung menang.</li>
+<li>Klaim "T-LSTM menang di H &lt; F" bias: T-LSTM memilih g terbaik per sel (2 kandidat lawan 1).</li>
+<li>Ini set validasi yang juga dipakai seleksi, jadi skor model terpilih sedikit optimistis. Hasil final dari split uji.</li>
+</ul></div>
+<div><h3>Langkah untuk paper</h3><ul class="pts">
+<li>Latih ulang ≥ 3 seed pelatihan (sekarang 1 seed per konfigurasi), minimal sel terpilih dan sel kandidat keunggulan T-LSTM.</li>
+<li>Uji berpasangan per sekuens (Wilcoxon) + koreksi Holm. Selisih &lt; ~5% kemungkinan tidak signifikan.</li>
+<li>Pilah hasil per panjang celah k dan tingkat kehilangan. Siapkan narasi hasil seri: seri juga temuan (Baytas dkk., MSE 0,50 vs 0,51).</li>
+</ul></div>
+</div>
+</section>
 
 <details class="opt"><summary>Tambahan: kurva pelatihan, error per langkah, galeri trajektori</summary>
 <section class="card"><h2>Kurva pelatihan</h2><div class="kunci"><b>Hint</b><span>titik = epoch terbaik (disimpan)</span><span>lebih gelap = H lebih besar</span><span>skala y beda per F</span></div><div class="legend" id="l0"></div><div id="c0"></div></section>
@@ -518,19 +546,49 @@ function renderModel() {
   const nInv = new Set(D.heatmap.filter(r => r.g === "inv").map(r => r.run)).size, nLog = new Set(D.heatmap.filter(r => r.g === "log").map(r => r.run)).size;
   if (nInv < nLog) { const li = document.createElement("li"); li.textContent = `Seleksi g baru atas g=log (inv ${nInv}/${nLog} run).`; document.getElementById("gstatus").appendChild(li); }
 }
+function renderHF() {
+  const R = D.hf || [], tab = document.getElementById("hftab"), fl = document.getElementById("hffind"), cc = document.getElementById("hfconcl");
+  if (!R.length) { tab.innerHTML = "<tr><td>Belum ada hasil LSTM / T-LSTM.</td></tr>"; return; }
+  const pct = v => (v > 0 ? "+" : "") + idn(100 * v, 1) + "%", wr = v => idn(100 * v, 0) + "%";
+  const cls = (rel, win) => rel < 0 && win >= .75 ? "good" : rel > 0 && win <= .25 ? "bad" : (rel < 0) !== (win > .5) ? "mix" : "";
+  const rel = r => r.H < r.F ? "H < F" : r.H === r.F ? "H = F" : "H > F";
+  const best = r => { const c = [["LSTM", r.lstm], ["T-LSTM log", r.log], ["T-LSTM inv", r.inv]].filter(x => x[1] != null); return c.reduce((a, b) => b[1] < a[1] ? b : a); };
+  let h = "<tr><th>H</th><th>F</th><th>LSTM ADE<sub>n</sub></th><th>T-LSTM log</th><th>T-LSTM inv</th><th>Terbaik (rata-rata)</th></tr>";
+  for (const g of ["H = F", "H < F", "H > F"]) {
+    h += `<tr class="grp"><td colspan="6">${g}</td></tr>`;
+    for (const r of R.filter(r => rel(r) === g)) {
+      const v = k => r[k] == null ? "<td>–</td>" : `<td class="${cls(r[k + "_rel"], r[k + "_win"])}">${pct(r[k + "_rel"])} <small>(${wr(r[k + "_win"])})</small></td>`;
+      h += `<tr><td>${r.H}</td><td>${r.F}</td><td>${idn(r.lstm, 4)}</td>${v("log")}${v("inv")}<td>${best(r)[0]}</td></tr>`;
+    }
+  }
+  tab.innerHTML = h;
+  const diag = R.filter(r => r.H === r.F), dL = diag.filter(r => best(r)[0] === "LSTM").length;
+  const strong = [], mixed = [];
+  for (const r of R) for (const g of ["log", "inv"]) { if (r[g] == null) continue; const c = cls(r[g + "_rel"], r[g + "_win"]); if (c === "good") strong.push(`${r.H}-${r.F} (${g})`); if (c === "mix") mixed.push(`${r.H}-${r.F} ${g}: ${pct(r[g + "_rel"])}, menang ${wr(r[g + "_win"])}`); }
+  const invH = H => mean(R.filter(r => r.H === H && r.inv_rel != null).map(r => r.inv_rel)), logH = H => mean(R.filter(r => r.H === H && r.log_rel != null).map(r => r.log_rel));
+  const Hmax = Math.max(...R.map(r => r.H)), Lmax = R.filter(r => r.H === Hmax);
+  cc.innerHTML = `<b>Belum cukup untuk menyatakan satu model lebih baik.</b> Baca sebagai pilot. Hipotesis: keunggulan T-LSTM bergantung pada rasio H/F, cenderung unggul saat F jauh lebih panjang dari H, sedangkan LSTM unggul atau seri pada H ≥ F. Di diagonal, LSTM terbaik di ${dL}/${diag.length} sel menurut rata-rata.`;
+  const F = [];
+  F.push(strong.length ? `Keunggulan T-LSTM yang konsisten (rata-rata dan win rate ≥ 75%) hanya di: ${strong.join(", ")}.` : "Tidak ada sel dengan keunggulan T-LSTM yang konsisten.");
+  if (mixed.length) F.push(`Rata-rata dan win rate tidak sejalan di ${mixed.length} kasus, misalnya ${mixed.slice(0, 2).join("; ")}. Selisih rata-rata didorong sebagian kecil sel dengan error besar, bukan merata.`);
+  F.push(`g = inv tidak stabil di riwayat panjang: rata-rata selisih pada H${Hmax} ${pct(invH(Hmax))}, win rate terendah ${wr(Math.min(...Lmax.map(r => r.inv_win)))}. g = log pada H${Hmax}: ${pct(logH(Hmax))}. Hipotesis: 1/(k+1) meluruh terlalu cepat, dan riwayat panjang memuat lebih banyak celah. Cek sebaran k_t per H.`);
+  const F75 = R.filter(r => r.F === Math.max(...R.map(x => x.F))).sort((a, b) => a.H - b.H);
+  if (F75.length > 2) F.push(`Noise dari 1 seed pelatihan: LSTM di F${F75[0].F} = ${F75.map(r => `${idn(r.lstm)} (H${r.H})`).join(" → ")}. Pola non-monoton ini sebesar selisih antar-model.`);
+  for (const t of F) { const li = document.createElement("li"); li.textContent = t; fl.appendChild(li); }
+}
 function renderRingkasan() {
   const S = D.selected, P = [];
   const sel = ["cv", "kf", "lstm", "tlstm"].filter(m => S[m] && S[m].ade_n != null);
   P.push("ADE_n: " + sel.map(m => `${D.viz.models.short[m]} ${idn(S[m].ade_n)}`).join(" · ") + ".");
   const byF = F => mean(D.heatmap.filter(r => r.F === F).map(r => r.ade_n));
   const Fs = [...new Set(D.heatmap.map(r => r.F))].sort((a, b) => a - b);
-  if (Fs.length > 1) P.push(`ADE_n rata-rata semua run: F${Fs[0]} ${idn(byF(Fs[0]))} vs F${Fs[Fs.length - 1]} ${idn(byF(Fs[Fs.length - 1]))}.`);
+  if (D.hf && D.hf.length) { const d = D.hf.filter(r => r.H === r.F), w = d.filter(r => r.lstm <= Math.min(r.log ?? 1e9, r.inv ?? 1e9)).length; P.push(`H × F (pilot): LSTM terbaik di ${w}/${d.length} sel diagonal; T-LSTM cenderung unggul saat F ≫ H. Belum uji statistik, 1 seed pelatihan.`); }
   if (S.interp_reference && S.interp_reference.ade_n != null) P.push(`Interpolasi linear (offline): ADE_n ${idn(S.interp_reference.ade_n)}.`);
   const lin = m => mean(D.linear.filter(r => r.model === m && r.group === "linear").map(r => r.ade_n)), trn = m => mean(D.linear.filter(r => r.model === m && r.group === "turn").map(r => r.ade_n));
   if (present("lstm") && present("cv")) P.push(`Gap belok: LSTM ${idn(trn("lstm"))} vs CV ${idn(trn("cv"))}.`);
-  const ul = document.getElementById("ring"); for (const t of P.slice(0, 4)) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+  const ul = document.getElementById("ring"); for (const t of P.slice(0, 5)) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
 }
-renderModel(); renderRingkasan();
+renderModel(); renderHF(); renderRingkasan();
 document.getElementById("minstep").textContent = `≥ ${D.min_step_gaps} gap`;
 function render() {
   document.querySelectorAll("#f-models .key").forEach(k => k.style.background = mcol(k.dataset.model));
