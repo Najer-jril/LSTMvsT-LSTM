@@ -60,9 +60,7 @@ const rows = computed(() => {
     ['IDSW (pergantian ID)', f(m.left.IDSW), f(m.right.IDSW)],
     ['Frag', f(m.left.Frag), f(m.right.Frag)],
     ['Ĉ / C', `${m.left.C_hat} / ${m.left.C}`, `${m.right.C_hat} / ${m.right.C}`],
-    ['ΔC utama (proposal)', sign(m.left.dC), sign(m.right.dC)],
-    ['ΔC sensitivitas: hitungan tertunda', sign(m.left.dC_deferred), sign(m.right.dC_deferred)],
-    ['Hitungan dipicu isian (tidak tersambung)', `${m.left.n_count_fill} (${m.left.n_count_fill_never_reconnected})`, `${m.right.n_count_fill} (${m.right.n_count_fill_never_reconnected})`],
+    ['ΔC', sign(m.left.dC), sign(m.right.dC)],
   ]
 })
 const sel = 'h-8 rounded-[4px] border border-[#C8C8C8] bg-white px-2 text-[14px]'
@@ -114,7 +112,7 @@ const sel = 'h-8 rounded-[4px] border border-[#C8C8C8] bg-white px-2 text-[14px]
               <thead><tr class="text-left text-muted"><th class="py-1 font-normal" /><th class="py-1 font-semibold">{{ result.models.left }}</th><th class="py-1 font-semibold">{{ result.models.right }}</th></tr></thead>
               <tbody><tr v-for="r in rows" :key="r[0]" class="border-t border-rule"><td class="py-1 text-muted">{{ r[0] }}</td><td class="py-1">{{ r[1] }}</td><td class="py-1">{{ r[2] }}</td></tr></tbody>
             </table>
-            <p class="mt-2 text-[12px] text-muted">ΔC = Ĉ − C. Varian hitungan tertunda (usulan audit TD-005) adalah analisis sensitivitas dan tidak masuk uji statistik.</p>
+            <p class="mt-2 text-[12px] text-muted">ΔC = Ĉ − C. 0 = hitungan tepat, negatif = kurang hitung, positif = lebih hitung.</p>
           </section>
           <CountComparison :counts="result.counts" :labels="{ left: result.models.left, right: result.models.right }" :ground-truth="result.C" />
         </div>

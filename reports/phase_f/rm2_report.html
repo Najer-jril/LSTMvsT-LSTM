@@ -84,18 +84,18 @@ h2.sec{font-size:19px;margin:32px 0 2px}
   <h1>Hasil RM2: ID dan hitungan <span class="badge" id="label"></span></h1>
 </header>
 
-<h2 class="sec">3. RM2: ID dan hitungan</h2>
+<h2 class="sec">RM2: ID dan hitungan</h2>
 <p class="inp">Input: deteksi YOLO26n.</p>
 <section class="card"><h2>Data RM2</h2>
 <ul class="pts" style="margin:0"><li id="seqs"></li><li>Deteksi YOLO26n tersimpan, sama untuk semua konfigurasi.</li><li>10 kondisi: L=0 + 3 pola × 3 tingkat.</li><li>Acak dan GE: 5 seed, dirata-rata.</li><li>Nilai = jumlah atas 10 sekuens (IDF1: rata-rata).</li><li id="ctot"></li></ul>
 </section>
 <div class="filters"><span id="f-cfg" style="display:flex;gap:12px;flex-wrap:wrap"></span></div>
-<section class="card"><h2>3.1 IDSW vs tingkat kehilangan frame</h2><div class="kunci"><b>Hint</b><span>↓ lebih baik</span><span>per tingkat: rata-rata 3 pola</span></div><div id="c0"></div></section>
-<section class="card"><h2>3.2 Papan skor per kondisi: IDF1, IDSW, Frag, ΔC</h2><div class="kunci"><b>Hint</b><span>IDF1 ↑ lebih baik</span><span>IDSW, Frag ↓ lebih baik</span><span>ΔC: 0 = hitungan tepat</span></div><div class="legend" id="l1"></div><div id="c1"></div></section>
+<section class="card"><h2>1. IDSW vs tingkat kehilangan frame</h2><div class="kunci"><b>Hint</b><span>↓ lebih baik</span><span>per tingkat: rata-rata 3 pola</span></div><div id="c0"></div></section>
+<section class="card"><h2>2. Papan skor per kondisi: IDF1, IDSW, Frag, ΔC</h2><div class="kunci"><b>Hint</b><span>IDF1 ↑ lebih baik</span><span>IDSW, Frag ↓ lebih baik</span><span>ΔC: 0 = hitungan tepat</span></div><div class="legend" id="l1"></div><div id="c1"></div></section>
 <div class="condbar"><label>Kondisi untuk grafik 3–5 <select id="f-cond"></select></label></div>
-<section class="card"><h2>3.3 ΔC: utama vs hitungan tertunda</h2><div class="kunci"><b>Hint</b><span>kiri = kurang hitung</span><span>kanan = lebih hitung</span><span>tertunda: isian tidak tersambung dibuang</span></div><div id="c2"></div></section>
-<section class="card"><h2>3.4 Asal hitungan</h2><div class="kunci"><b>Hint</b><span>garis putus = C (ground truth)</span><span>hijau = isian tidak tersambung</span></div><div class="legend" id="l3"></div><div id="c3"></div></section>
-<section class="card"><h2>3.5 Siapa memprediksi posisi</h2><div class="kunci"><b>Hint</b><span>ungu = model</span><span>merah muda = fallback_H (umur &lt; H)</span><span>hijau = fallback_F (&gt; F langkah)</span></div><div class="legend" id="l4"></div><div id="c4"></div></section>
+<section class="card"><h2>3. ΔC: utama vs hitungan tertunda</h2><div class="kunci"><b>Hint</b><span>kiri = kurang hitung</span><span>kanan = lebih hitung</span><span>tertunda: isian tidak tersambung dibuang</span></div><div id="c2"></div></section>
+<section class="card"><h2>4. Asal hitungan</h2><div class="kunci"><b>Hint</b><span>garis putus = C (ground truth)</span><span>hijau = isian tidak tersambung</span></div><div class="legend" id="l3"></div><div id="c3"></div></section>
+<section class="card"><h2>5. Siapa memprediksi posisi</h2><div class="kunci"><b>Hint</b><span>ungu = model</span><span>merah muda = fallback_H (umur &lt; H)</span><span>hijau = fallback_F (&gt; F langkah)</span></div><div class="legend" id="l4"></div><div id="c4"></div></section>
 
 <h2 class="sec">Ringkasan</h2>
 <section class="card"><ul class="pts" id="ring" style="font-size:14px;color:var(--text);margin:0"></ul></section>
