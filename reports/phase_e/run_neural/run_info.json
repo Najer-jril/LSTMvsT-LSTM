@@ -1,12 +1,17 @@
 {
-  "timestamp_utc": "2026-12-08T14:43:29+00:00",
+  "timestamp_utc": "2026-12-13T04:56:10+00:00",
   "argv": [
     "/Users/najer/Code/LSTMvsTLSTM/src/tatrack/rm1/evaluate.py",
     "--stage",
     "neural",
     "--runs",
     "runs",
-    "--incremental"
+    "--device",
+    "cpu",
+    "--out",
+    "reports/phase_e",
+    "--selected",
+    "configs/selected.yaml"
   ],
   "python": "3.11.15",
   "platform": "macOS-26.2-arm64-arm-64bit",
@@ -21,7 +26,7 @@
     "ultralytics": "8.4.194",
     "pytest": "8.2.0"
   },
-  "commit": "eab1d8d7199c5e7c8f80fcb58a318a03c4108803",
+  "commit": "45c26955222f3501ebae08371e36652475340d93",
   "git_dirty": true,
   "gpu": "mps"
 }

@@ -10,8 +10,7 @@ kf:
   ade_n: 0.01811551406923992
 interp_reference:
   ade_n: 0.001982167047812746
-notes:
-- 'tlstm: seleksi atas 9/18 run (9 belum ada; g yang dievaluasi: log)'
+notes: []
 lstm:
   best_run: lstm_H25_F25
   best_ade_n: 0.017967205770359283
